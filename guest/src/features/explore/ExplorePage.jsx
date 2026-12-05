@@ -96,7 +96,8 @@ export default function ExplorePage() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const view = params.get('view') === 'map' ? 'map' : 'list';
+  // the "Xarita" tab: map first, the list is one tap away (?view=list)
+  const view = params.get('view') === 'list' ? 'list' : 'map';
   const [text, setText] = useState(params.get('q') || '');
   const [focused, setFocused] = useState(params.get('focus') === '1');
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -122,7 +123,7 @@ export default function ExplorePage() {
       if (v && v !== 'all') p.set(k, v === true ? 'true' : v);
     });
     if (text) p.set('q', text);
-    if (view === 'map') p.set('view', 'map');
+    if (view === 'list') p.set('view', 'list');
     setParams(p, { replace: true });
   };
 
@@ -150,16 +151,18 @@ export default function ExplorePage() {
   const showSearchHome = focused && !text;
   const grouped = Boolean(q) && filters.type === 'all';
 
-  // the map is a full-screen route state (?view=map): the system back gesture closes it too
-  const switchView = (v) => {
+  // the list is pushed on top of the map: the system back gesture returns to the map
+  const switchView = (v, extra) => {
     const p = new URLSearchParams(params);
-    if (v === 'map') {
-      p.set('view', 'map');
-      setParams(p, { state: { mapPushed: true } });
-    } else if (location.state?.mapPushed) {
+    if (v === 'list') {
+      p.set('view', 'list');
+      Object.entries(extra || {}).forEach(([k, val]) => p.set(k, val));
+      setParams(p, { state: { listPushed: true } });
+    } else if (location.state?.listPushed) {
       navigate(-1);
     } else {
       p.delete('view');
+      p.delete('focus');
       setParams(p, { replace: true });
     }
   };
@@ -201,6 +204,48 @@ export default function ExplorePage() {
       )}
     </div>
   );
+
+  const typeChips = (
+    <ChipRow label={t('explore.types')} className="mt-1">
+      <Chip icon={Faders} count={activeFilters} onClick={() => setFiltersOpen(true)}>{t('explore.filter')}</Chip>
+      {TYPES.map((type) => (
+        <Chip key={type} selected={filters.type === type} onClick={() => setFilters({ ...filters, type, category: undefined })}>
+          {type === 'all' ? t('common.all') : t(`module.${type}s`)}
+        </Chip>
+      ))}
+      {cats.map((c) => (
+        <Chip key={c} selected={filters.category === c} onClick={() => setFilters({ ...filters, category: filters.category === c ? undefined : c })}>{t(`cat.${c}`)}</Chip>
+      ))}
+      <Chip icon={NavigationArrow} selected={nearOn} onClick={askNear}>{t('explore.near')}</Chip>
+    </ChipRow>
+  );
+
+  if (view === 'map') {
+    return (
+      <>
+        <Suspense fallback={null}>
+          <MapScreen
+            docked
+            items={mapItems}
+            loading={results.isFetching}
+            near={near}
+            geoStatus={geo.status}
+            onLocate={() => (geo.status === 'granted' ? (setNearOn(true), locate()) : setPrimer(true))}
+            onList={() => switchView('list')}
+            onSearch={() => { setFocused(true); switchView('list', { focus: '1' }); }}
+            toolbar={typeChips}
+          />
+        </Suspense>
+        <FilterSheet open={filtersOpen} onClose={() => setFiltersOpen(false)} filters={filters} onApply={setFilters} near={near} />
+        <PermissionPrimer
+          kind="location"
+          open={primer}
+          onClose={() => setPrimer(false)}
+          onAllow={() => { setPrimer(false); setNearOn(true); geo.locate(); }}
+        />
+      </>
+    );
+  }
 
   return (
     <div>
@@ -249,18 +294,7 @@ export default function ExplorePage() {
             </button>
           )}
         </div>
-        <ChipRow label={t('explore.types')} className="mt-1">
-          <Chip icon={Faders} count={activeFilters} onClick={() => setFiltersOpen(true)}>{t('explore.filter')}</Chip>
-          {TYPES.map((type) => (
-            <Chip key={type} selected={filters.type === type} onClick={() => setFilters({ ...filters, type, category: undefined })}>
-              {type === 'all' ? t('common.all') : t(`module.${type}s`)}
-            </Chip>
-          ))}
-          {cats.map((c) => (
-            <Chip key={c} selected={filters.category === c} onClick={() => setFilters({ ...filters, category: filters.category === c ? undefined : c })}>{t(`cat.${c}`)}</Chip>
-          ))}
-          <Chip icon={NavigationArrow} selected={nearOn} onClick={askNear}>{t('explore.near')}</Chip>
-        </ChipRow>
+        {typeChips}
       </div>
 
       <div className="px-screen pt-3">
@@ -304,18 +338,6 @@ export default function ExplorePage() {
         ) : list}
       </div>
 
-      {view === 'map' && (
-        <Suspense fallback={null}>
-          <MapScreen
-            items={mapItems}
-            loading={results.isFetching}
-            near={near}
-            geoStatus={geo.status}
-            onLocate={() => (geo.status === 'granted' ? (setNearOn(true), locate()) : setPrimer(true))}
-            onClose={() => switchView('list')}
-          />
-        </Suspense>
-      )}
       <FilterSheet open={filtersOpen} onClose={() => setFiltersOpen(false)} filters={filters} onApply={setFilters} near={near} />
       <PermissionPrimer
         kind="location"

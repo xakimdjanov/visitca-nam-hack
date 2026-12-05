@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { CaretLeft, NavigationArrow, MapPin, MapTrifold, Plus, ArrowRight } from '@phosphor-icons/react';
+import { CaretLeft, NavigationArrow, MapPin, MapTrifold, Plus, ArrowRight, ListBullets, MagnifyingGlass } from '@phosphor-icons/react';
 import { Button, IconButton, Pill, Sheet, Spinner, TrustBadge } from '../../ui';
 import { cn } from '../../lib/cn';
 import { api } from '../../lib/api';
@@ -111,13 +111,30 @@ function PlaceSheet({ item, onClose }) {
   );
 }
 
+/** Height of the floating journey + tab bars (set by AppLayout as --chrome-h). */
+function useChromeHeight() {
+  const read = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--chrome-h')) || 0;
+  const [h, setH] = useState(read);
+  useEffect(() => {
+    const id = setInterval(() => { const v = read(); setH((old) => (old === v ? old : v)); }, 500);
+    return () => clearInterval(id);
+  }, []);
+  return h;
+}
+
 /**
- * G-04 · Full-screen map: tab bar hidden, one "Orqaga" button returns to the list and the menu.
+ * G-04 · Map. Two modes:
+ *  - full screen (from a list): tab bar hidden, one "Orqaga" button;
+ *  - docked (the "Xarita" tab, map first): tab bar stays, search + "Ro‘yxat" on top, cards above the tab bar.
  * Bottom carousel = results (nearest first when the location is on); scrolling it highlights the marker,
  * tapping a marker scrolls to its card, tapping a card opens the full-info sheet.
  */
-export default function MapScreen({ items, loading, near, geoStatus, onLocate, onClose }) {
+export default function MapScreen({
+  items, loading, near, geoStatus, onLocate, onClose, docked = false, onList, onSearch, toolbar,
+}) {
   const { t } = useTranslation();
+  const chromeH = useChromeHeight();
+  const bottomGap = docked ? chromeH : 0;
   const list = useMemo(() => items.filter((i) => i.coords), [items]);
   const [selected, setSelected] = useState(null);
   const [open, setOpen] = useState(null);
@@ -162,30 +179,52 @@ export default function MapScreen({ items, loading, near, geoStatus, onLocate, o
   useEffect(() => () => clearTimeout(timer.current), []);
 
   return (
-    <div className="fixed inset-0 z-[45] mx-auto max-w-[430px] bg-bg-secondary" role="region" aria-label={t('explore.map')}>
+    <div className={cn('fixed inset-0 mx-auto max-w-[430px] bg-bg-secondary', docked ? 'z-30' : 'z-[45]')} role="region" aria-label={t('explore.map')}>
       <Suspense fallback={<div className="flex h-full items-center justify-center"><Spinner /></div>}>
-        <MapView items={list} selectedId={selected?.id} onSelect={onMarker} user={near} focus={focus} fit={!near} padding={{ top: 72, bottom: CAROUSEL_H + 24 }} />
+        <MapView items={list} selectedId={selected?.id} onSelect={onMarker} user={near} focus={focus} fit={!near} padding={{ top: docked ? 120 : 72, bottom: CAROUSEL_H + 24 + bottomGap }} />
       </Suspense>
 
-      <div className="safe-top pointer-events-none absolute inset-x-0 top-0 z-[500] flex items-start justify-between gap-2 px-4 pt-3">
-        <button type="button" onClick={onClose} className="glass pressable pointer-events-auto inline-flex h-11 items-center gap-1 rounded-full pl-2.5 pr-4 text-callout font-semibold text-label-primary shadow-e2">
-          <CaretLeft size={20} weight="bold" aria-hidden />{t('common.back')}
-        </button>
-        <span className="glass pointer-events-auto inline-flex h-9 items-center rounded-full px-3 text-footnote font-semibold text-label-primary shadow-e2">
-          {near ? t('explore.nearCount', { count: list.length }) : t('explore.placesCount', { count: list.length })}
-        </span>
-        <IconButton
-          icon={NavigationArrow}
-          weight={near ? 'fill' : 'regular'}
-          label={t('explore.myLocation')}
-          className={cn('pointer-events-auto shadow-e2', near && 'text-tint-text')}
-          onClick={() => (near ? setFocus({ lat: near.lat, lng: near.lng, zoom: 15 }) : onLocate())}
-        />
-      </div>
+      {docked ? (
+        <div className="safe-top pointer-events-none absolute inset-x-0 top-0 z-[500] flex flex-col gap-1 pt-3">
+          <div className="flex items-center gap-2 px-4">
+            <button type="button" onClick={onSearch} className="glass pressable pointer-events-auto flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full px-4 text-left text-callout text-label-secondary shadow-e2">
+              <MagnifyingGlass size={20} aria-hidden className="shrink-0" /><span className="truncate">{t('home.searchPlaceholder')}</span>
+            </button>
+            <IconButton icon={ListBullets} label={t('explore.listView')} className="pointer-events-auto shrink-0 shadow-e2" onClick={onList} />
+            <IconButton
+              icon={NavigationArrow}
+              weight={near ? 'fill' : 'regular'}
+              label={t('explore.myLocation')}
+              className={cn('pointer-events-auto shrink-0 shadow-e2', near && 'text-tint-text')}
+              onClick={() => (near ? setFocus({ lat: near.lat, lng: near.lng, zoom: 15 }) : onLocate())}
+            />
+          </div>
+          {toolbar && <div className="pointer-events-auto">{toolbar}</div>}
+          <span className="glass pointer-events-auto mx-4 inline-flex h-8 items-center self-start rounded-full px-3 text-footnote font-semibold text-label-primary shadow-e1">
+            {near ? t('explore.nearCount', { count: list.length }) : t('explore.placesCount', { count: list.length })}
+          </span>
+        </div>
+      ) : (
+        <div className="safe-top pointer-events-none absolute inset-x-0 top-0 z-[500] flex items-start justify-between gap-2 px-4 pt-3">
+          <button type="button" onClick={onClose} className="glass pressable pointer-events-auto inline-flex h-11 items-center gap-1 rounded-full pl-2.5 pr-4 text-callout font-semibold text-label-primary shadow-e2">
+            <CaretLeft size={20} weight="bold" aria-hidden />{t('common.back')}
+          </button>
+          <span className="glass pointer-events-auto inline-flex h-9 items-center rounded-full px-3 text-footnote font-semibold text-label-primary shadow-e2">
+            {near ? t('explore.nearCount', { count: list.length }) : t('explore.placesCount', { count: list.length })}
+          </span>
+          <IconButton
+            icon={NavigationArrow}
+            weight={near ? 'fill' : 'regular'}
+            label={t('explore.myLocation')}
+            className={cn('pointer-events-auto shadow-e2', near && 'text-tint-text')}
+            onClick={() => (near ? setFocus({ lat: near.lat, lng: near.lng, zoom: 15 }) : onLocate())}
+          />
+        </div>
+      )}
 
       {loading && <div className="pointer-events-none absolute inset-x-0 top-24 z-[500] flex justify-center"><span className="glass rounded-full p-2 shadow-e2"><Spinner /></span></div>}
 
-      <div className="absolute inset-x-0 bottom-0 z-[500] flex flex-col gap-2" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)' }}>
+      <div className="absolute inset-x-0 bottom-0 z-[500] flex flex-col gap-2" style={docked ? { bottom: bottomGap + 4 } : { paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)' }}>
         {!near && (
           <button type="button" onClick={onLocate} className="glass mx-4 flex items-center gap-2 rounded-md px-3 py-2 text-left text-footnote font-medium text-tint-text shadow-e2">
             <NavigationArrow size={16} aria-hidden className="shrink-0" />

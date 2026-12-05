@@ -1,27 +1,29 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate, Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import {
-  House, Compass, Flag, IdentificationCard, CalendarCheck, QrCode, CaretLeft, ShareNetwork, WifiSlash, ArrowsClockwise,
+  Compass, QrCode, CaretLeft, ShareNetwork, WifiSlash, ArrowsClockwise,
   CheckCircle, WarningCircle, ClockCountdown,
 } from '@phosphor-icons/react';
 import { Button, EmptyState, IconButton, ProgressRing, Skeleton } from '../ui';
 import { cn } from '../lib/cn';
+import { TabHouse, TabMap, TabQuest, TabPassport, TabProfile } from './tabIcons';
 import { useOnline } from '../lib/useOnline';
 import { useActiveQuest, useQuest } from '../lib/queries';
 import { onQueueChange, queueSize } from '../lib/offlineQueue';
 import { errorText } from '../lib/errors';
 import { ApiError } from '../lib/api';
 
+// Figma Nav/TabBar: Asosiy · Xarita · Quest · Pasport · Profil (Phosphor icons, regular weight)
 const TABS = [
-  { to: '/', icon: House, key: 'today', end: true },
-  { to: '/explore', icon: Compass, key: 'explore' },
-  { to: '/quests', icon: Flag, key: 'quest' },
-  { to: '/passport', icon: IdentificationCard, key: 'passport' },
-  { to: '/plan', icon: CalendarCheck, key: 'plan' },
+  { to: '/', icon: TabHouse, key: 'home', end: true },
+  { to: '/map', icon: TabMap, key: 'map' },
+  { to: '/quests', icon: TabQuest, key: 'quest' },
+  { to: '/passport', icon: TabPassport, key: 'passport' },
+  { to: '/profile', icon: TabProfile, key: 'profile' },
 ];
 
-/** Nav/TabBar — floating glass capsule, 5 tabs, Fill icon on the selected one. */
+/** Nav/TabBar — floating glass capsule, 5 tabs; the selected tab sits on a tinted pill. */
 export function TabBar() {
   const { t } = useTranslation();
   return (
@@ -32,14 +34,14 @@ export function TabBar() {
           to={to}
           end={end}
           className={({ isActive }) => cn(
-            'relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-caption2 font-medium',
-            isActive ? 'text-tint-text' : 'text-label-secondary',
+            'pressable relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-caption2 font-medium',
+            isActive ? 'text-tint-text' : 'text-label-primary',
           )}
         >
           {({ isActive }) => (
             <>
               {isActive && <span aria-hidden className="absolute inset-y-1.5 inset-x-0.5 rounded-full bg-tint-bg" />}
-              <Icon size={24} weight={isActive ? 'fill' : 'regular'} className="relative" aria-hidden />
+              <Icon size={24} weight={isActive ? 'fill' : 'regular'} className="relative" />
               <span className="relative max-w-full truncate px-0.5">{t(`tabs.${key}`)}</span>
             </>
           )}
@@ -114,15 +116,25 @@ export function OfflineBanner() {
   );
 }
 
-const HIDE_CHROME = [/^\/scan/, /^\/onboarding/, /^\/c\//, /^\/quests\/[^/]+\/done/, /^\/places\/[^/]+$/]; // G-10 has its own action bar
+const HIDE_CHROME = [/^\/scan/, /^\/onboarding/, /^\/c\//, /^\/quests\/[^/]+\/done/, /^\/places\/[^/]+$/, /^\/festivals\/[^/]+\/map$/]; // G-10 has its own action bar
 
 /** Shell: page + floating Journey bar + tab bar (content never sits under them). */
 export function AppLayout() {
   const { pathname } = useLocation();
   const hide = HIDE_CHROME.some((re) => re.test(pathname));
+  const chrome = useRef(null);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
+  // full-screen tabs (map) keep their bottom UI above the floating bars: --chrome-h = journey + tab bar height
+  useEffect(() => {
+    const el = chrome.current;
+    const root = document.documentElement;
+    if (!el) { root.style.setProperty('--chrome-h', '0px'); return undefined; }
+    const ro = new ResizeObserver(() => root.style.setProperty('--chrome-h', `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [hide]);
   return (
     <>
       <OfflineBanner />
@@ -130,7 +142,7 @@ export function AppLayout() {
         <Outlet />
       </main>
       {!hide && (
-        <div className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-[430px] flex-col gap-2 px-4" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 8px)' }}>
+        <div ref={chrome} className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-[430px] flex-col gap-2 px-4" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 8px)' }}>
           <JourneyBar />
           <TabBar />
         </div>

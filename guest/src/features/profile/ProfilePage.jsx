@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { Translate, Moon, Sparkle, ChatCircleText, SignOut, GoogleLogo, ShieldCheck, Info, UserCircle, Heart, PaperPlaneTilt, CaretRight } from '@phosphor-icons/react';
+import { Translate, Moon, Sparkle, ChatCircleText, SignOut, GoogleLogo, ShieldCheck, Info, UserCircle, Heart, PaperPlaneTilt, CaretRight, Lifebuoy, CalendarCheck } from '@phosphor-icons/react';
 import { Button, ListGroup, ListRow, Segmented, Sheet, useToast } from '../../ui';
 import { useMe, usePassport } from '../../lib/queries';
 import { signOut } from '../../lib/auth';
 import { getTheme, setTheme } from '../../lib/theme';
 import { LOCALE_NAMES } from '../../i18n';
-import { InlineBar } from '../../components/layout';
+import { LargeTitle } from '../../components/layout';
 import { features } from '../../config/features';
 import { GoogleSignIn } from '../../components/GoogleSignIn';
 import { LanguageSheet } from '../../components/sheets/LanguageSheet';
@@ -39,7 +39,7 @@ export default function ProfilePage() {
 
   return (
     <div>
-      <InlineBar title={t('profile.title')} />
+      <LargeTitle title={t('profile.title')} />
       <div className="px-screen flex flex-col gap-6">
         {/* G-31: avatar + name row, Google CTA, passport stats */}
         <section className="card flex flex-col gap-4 p-4">
@@ -64,8 +64,10 @@ export default function ProfilePage() {
         </section>
 
         <ListGroup header={t('profile.mine')}>
+          <ListRow as={Link} to="/plan" icon={CalendarCheck} iconBg="bg-tint-fill" title={t('tabs.plan')} right={<CaretRight size={14} className="text-label-tertiary" aria-hidden />} />
           <ListRow as={Link} to="/favorites" icon={Heart} iconBg="bg-status-danger" title={t('favorites.title')} right={<CaretRight size={14} className="text-label-tertiary" aria-hidden />} />
           {features.inquiries && <ListRow as={Link} to="/inquiries" icon={PaperPlaneTilt} iconBg="bg-module-experience" title={t('inquiry.mine')} right={<CaretRight size={14} className="text-label-tertiary" aria-hidden />} />}
+          {features.festivalZones && <ListRow as={Link} to="/my-reports" icon={Lifebuoy} iconBg="bg-status-warning" title={t('live.incident.mine')} right={<CaretRight size={14} className="text-label-tertiary" aria-hidden />} />}
         </ListGroup>
 
         <ListGroup header={t('profile.settings')}>
