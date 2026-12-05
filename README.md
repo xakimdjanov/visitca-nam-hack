@@ -245,8 +245,6 @@ Google bilan kirish ishlashi uchun guest domenini Google Cloud Console → OAuth
 
 - **Yandex Maps** kaliti hozir 403 qaytaradi, shuning uchun ilova avtomatik OpenStreetMap’ga o‘tadi.
 - **Festival zonalari** hali kiritilmagan. Ular admin → *Zonalar va nuqtalar* sahifasida qo‘shiladi, shundan keyin mehmon xaritasida ko‘rinadi.
-- **Backenddagi kamchiliklar:**
-  - festival saqlanganda sessiyalar qayta yaratiladi, `postponed` holati yo‘q;
-  - gul (collectible) belgisi ochiq API’da yo‘q.
+
 
   Frontend bularni hisobga olgan: sessiyalar faqat o‘zgarganda yuboriladi, gullar quest checkpoint’laridan hisoblanadi.
