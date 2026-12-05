@@ -1,0 +1,121 @@
+@import '@fontsource-variable/inter';
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  body {
+    @apply bg-bg-secondary font-sans text-body text-label-primary antialiased;
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
+  }
+  /* Desktop: centered 430px column (FRONTEND_PROMPT A6) */
+  #root {
+    @apply relative mx-auto min-h-dvh w-full max-w-[430px] bg-bg-secondary;
+  }
+  :focus-visible {
+    outline: 2px solid var(--tint-text);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--tint-text) 20%, transparent);
+  }
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+  img {
+    max-width: 100%;
+  }
+}
+
+@layer components {
+  /* Liquid Glass — navigation layer only (design.md §3.5) */
+  .glass {
+    background: var(--glass-fallback);
+    border: 1px solid var(--glass-stroke);
+    box-shadow: var(--shadow-2);
+  }
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .glass {
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      backdrop-filter: blur(20px) saturate(180%);
+    }
+    .glass-clear {
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+    }
+  }
+  .glass-clear {
+    background: rgba(0, 0, 0, 0.28);
+    color: #fff;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass {
+      background: var(--glass-fallback);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  .pressable {
+    transition: transform 120ms ease, opacity 120ms ease;
+  }
+  .pressable:active {
+    transform: scale(0.97);
+    opacity: 0.85;
+  }
+  .tnum {
+    font-feature-settings: 'tnum';
+    font-variant-numeric: tabular-nums;
+  }
+  .card {
+    @apply rounded-lg bg-bg-tertiary shadow-e1;
+  }
+  .skeleton {
+    background: linear-gradient(90deg, var(--fill-tertiary) 25%, var(--fill-secondary) 37%, var(--fill-tertiary) 63%);
+    background-size: 200% 100%;
+    @apply animate-shimmer;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+  .page-pad {
+    /* tab bar + journey bar + 24 (design.md §3.3) */
+    padding-bottom: calc(env(safe-area-inset-bottom) + 172px);
+  }
+  .page-pad-sm {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 112px);
+  }
+  .px-screen {
+    @apply px-4 md:px-5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 150ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 150ms !important;
+  }
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* Leaflet container should not escape our stacking context */
+.leaflet-container {
+  font: inherit;
+  background: var(--bg-secondary);
+}

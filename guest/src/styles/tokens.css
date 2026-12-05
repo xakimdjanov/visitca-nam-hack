@@ -1,0 +1,138 @@
+/* Design tokens — docs/design.md §3 (Light / Dark). Names mirror Figma variables: color/label/secondary -> --label-secondary */
+:root {
+  color-scheme: light;
+  --bg-primary: #ffffff;
+  --bg-secondary: #f2f2f7;
+  --bg-tertiary: #ffffff;
+  --label-primary: #1d1d1f;
+  --label-secondary: #6e6e73;
+  --label-tertiary: #8e8e93;
+  --separator: rgba(60, 60, 67, 0.29);
+  --fill-primary: rgba(120, 120, 128, 0.2);
+  --fill-secondary: rgba(120, 120, 128, 0.16);
+  --fill-tertiary: rgba(120, 120, 128, 0.12);
+  --tint-text: #0a6e78;
+  --tint-fill: #0a6e78;
+  --tint-bg: #e3f1f2;
+  --on-tint: #ffffff;
+  --scrim: rgba(0, 0, 0, 0.4);
+
+  --module-place: #0a6e78;
+  --module-place-bg: #e3f1f2;
+  --module-festival: #c2185b;
+  --module-festival-bg: #fce4ec;
+  --module-quest: #4b44d6;
+  --module-quest-bg: #ecebfd;
+  --module-experience: #a85400;
+  --module-experience-bg: #fff1e3;
+  --module-nature: #1e7a45;
+  --module-nature-bg: #e5f4eb;
+  --module-passport: #8a6a00;
+  --module-passport-bg: #fbf3d9;
+
+  --status-success: #1e7a45;
+  --status-success-bg: #e5f4eb;
+  --status-warning: #9a5b00;
+  --status-warning-bg: #fff4e0;
+  --status-danger: #c4281c;
+  --status-danger-bg: #fdeceb;
+  --status-info: #0066cc;
+  --status-info-bg: #e5f0fb;
+
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-stroke: rgba(255, 255, 255, 0.5);
+  --glass-clear: rgba(255, 255, 255, 0.22);
+  --glass-fallback: rgba(255, 255, 255, 0.96);
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.06);
+  --shadow-2: 0 8px 32px rgba(0, 0, 0, 0.12);
+  --shadow-3: 0 24px 64px rgba(0, 0, 0, 0.2);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg-primary: #000000;
+    --bg-secondary: #1c1c1e;
+    --bg-tertiary: #2c2c2e;
+    --label-primary: #ffffff;
+    --label-secondary: #aeaeb2;
+    --label-tertiary: #8e8e93;
+    --separator: rgba(84, 84, 88, 0.65);
+    --fill-primary: rgba(120, 120, 128, 0.36);
+    --fill-secondary: rgba(120, 120, 128, 0.32);
+    --fill-tertiary: rgba(120, 120, 128, 0.24);
+    --tint-text: #3cc6cf;
+    --tint-fill: #0b7f89;
+    --tint-bg: rgba(60, 198, 207, 0.18);
+    --scrim: rgba(0, 0, 0, 0.6);
+    --module-place: #3cc6cf;
+    --module-place-bg: rgba(60, 198, 207, 0.18);
+    --module-festival: #ff6fa0;
+    --module-festival-bg: rgba(255, 111, 160, 0.18);
+    --module-quest: #8c87ff;
+    --module-quest-bg: rgba(140, 135, 255, 0.18);
+    --module-experience: #ffa34d;
+    --module-experience-bg: rgba(255, 163, 77, 0.18);
+    --module-nature: #4cd383;
+    --module-nature-bg: rgba(76, 211, 131, 0.18);
+    --module-passport: #e5c04a;
+    --module-passport-bg: rgba(229, 192, 74, 0.18);
+    --status-success: #4cd383;
+    --status-success-bg: rgba(76, 211, 131, 0.16);
+    --status-warning: #ffb340;
+    --status-warning-bg: rgba(255, 179, 64, 0.16);
+    --status-danger: #ff6b60;
+    --status-danger-bg: rgba(255, 107, 96, 0.16);
+    --status-info: #4da3ff;
+    --status-info-bg: rgba(77, 163, 255, 0.16);
+    --glass-bg: rgba(28, 28, 30, 0.72);
+    --glass-stroke: rgba(255, 255, 255, 0.12);
+    --glass-fallback: rgba(44, 44, 46, 0.96);
+    --shadow-1: none;
+    --shadow-2: 0 8px 32px rgba(0, 0, 0, 0.5);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-primary: #000000;
+  --bg-secondary: #1c1c1e;
+  --bg-tertiary: #2c2c2e;
+  --label-primary: #ffffff;
+  --label-secondary: #aeaeb2;
+  --label-tertiary: #8e8e93;
+  --separator: rgba(84, 84, 88, 0.65);
+  --fill-primary: rgba(120, 120, 128, 0.36);
+  --fill-secondary: rgba(120, 120, 128, 0.32);
+  --fill-tertiary: rgba(120, 120, 128, 0.24);
+  --tint-text: #3cc6cf;
+  --tint-fill: #0b7f89;
+  --tint-bg: rgba(60, 198, 207, 0.18);
+  --scrim: rgba(0, 0, 0, 0.6);
+  --module-place: #3cc6cf;
+  --module-place-bg: rgba(60, 198, 207, 0.18);
+  --module-festival: #ff6fa0;
+  --module-festival-bg: rgba(255, 111, 160, 0.18);
+  --module-quest: #8c87ff;
+  --module-quest-bg: rgba(140, 135, 255, 0.18);
+  --module-experience: #ffa34d;
+  --module-experience-bg: rgba(255, 163, 77, 0.18);
+  --module-nature: #4cd383;
+  --module-nature-bg: rgba(76, 211, 131, 0.18);
+  --module-passport: #e5c04a;
+  --module-passport-bg: rgba(229, 192, 74, 0.18);
+  --status-success: #4cd383;
+  --status-success-bg: rgba(76, 211, 131, 0.16);
+  --status-warning: #ffb340;
+  --status-warning-bg: rgba(255, 179, 64, 0.16);
+  --status-danger: #ff6b60;
+  --status-danger-bg: rgba(255, 107, 96, 0.16);
+  --status-info: #4da3ff;
+  --status-info-bg: rgba(77, 163, 255, 0.16);
+  --glass-bg: rgba(28, 28, 30, 0.72);
+  --glass-stroke: rgba(255, 255, 255, 0.12);
+  --glass-fallback: rgba(44, 44, 46, 0.96);
+  --shadow-1: none;
+  --shadow-2: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
