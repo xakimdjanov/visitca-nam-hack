@@ -21,6 +21,7 @@ import { LOCALE_NAMES } from '../../i18n';
 import { features } from '../../config/features';
 import { livePoll, useFestivalLive } from '../../lib/festivalLive';
 import { AlertBanners, ParkingBadge, UpdatedAgo, useAlerts } from '../../components/festival';
+import { useSeo } from '../../lib/seo';
 
 /** A4 · live parking lots (GET /parking?festivalId): status chip, capacity, "Yangilandi", "Xaritada". */
 function ParkingRows({ lots, mapHref }) {
@@ -155,6 +156,7 @@ export default function FestivalDetailPage() {
     refetchInterval: livePoll(connected),
   });
 
+  useSeo({ title: data?.title, description: data?.summary || data?.description, image: data?.coverUrl });
   if (isLoading) return <DetailSkeleton />;
   if (error) return <PageError error={error} onRetry={refetch} />;
 

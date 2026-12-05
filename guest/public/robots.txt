@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+# personal (device-only) screens and QR entry links
+Disallow: /api/
+Disallow: /profile
+Disallow: /passport
+Disallow: /plan
+Disallow: /favorites
+Disallow: /inquiries
+Disallow: /my-reports
+Disallow: /scan
+Disallow: /onboarding
+Disallow: /c/
+Disallow: /q/
+
+Sitemap: https://visitca-trip.uz/sitemap.xml

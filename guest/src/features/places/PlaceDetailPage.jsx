@@ -17,6 +17,7 @@ import { Description, WeeklyHours, MediaStrip } from '../../components/detail';
 import { cn } from '../../lib/cn';
 import { DirectionsSheet } from '../../components/sheets/DirectionsSheet';
 import { WelcomeRibbon } from '../festivals/FestivalDetailPage';
+import { useSeo } from '../../lib/seo';
 
 function InfoRow({ icon: Icon, label, children, action, muted }) {
   return (
@@ -91,6 +92,7 @@ export default function PlaceDetailPage() {
   const { add, pendingId } = useAddToPlan();
   const { data: place, isLoading, error, refetch } = useQuery({ queryKey: ['place', slug], queryFn: () => api.get(`/places/${slug}`) });
 
+  useSeo({ title: place?.title, description: place?.summary || place?.description, image: place?.coverUrl });
   if (isLoading) return <DetailSkeleton />;
   if (error) return <PageError error={error} onRetry={refetch} />;
 

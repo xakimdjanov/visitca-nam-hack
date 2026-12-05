@@ -10,6 +10,7 @@ import { useFormat, tashkentParts, todayTashkent } from '../../lib/format';
 import { InlineBar, ErrorCard, ListSkeleton } from '../../components/layout';
 import { CatalogRow } from '../../components/cards';
 import { FESTIVAL_CATEGORIES } from '../../components/meta';
+import { useSeo } from '../../lib/seo';
 
 function shiftMonth(month, n) {
   const [y, m] = month.split('-').map(Number);
@@ -82,6 +83,7 @@ function CalendarView() {
 /** G-07 · Festival taqvimi — list grouped by month (sticky headers) + calendar; archive separately. */
 export default function FestivalsPage() {
   const { t } = useTranslation();
+  useSeo({ title: t('module.festivals') });
   const f = useFormat();
   const [params, setParams] = useSearchParams();
   const view = params.get('view') === 'calendar' ? 'calendar' : 'list';

@@ -10,6 +10,7 @@ import { errorText } from '../../lib/errors';
 import { useActiveQuest, useRefreshVisitor } from '../../lib/queries';
 import { emitValue } from '../../lib/events';
 import { useBack } from '../../components/layout';
+import { Img } from '../../components/Img';
 
 function Confetti() {
   const pieces = Array.from({ length: 18 }, (_, i) => i);
@@ -132,7 +133,7 @@ export default function CheckpointEntryPage() {
         {!success && <p className="text-subhead text-label-secondary">{t('checkin.duplicateBody')}</p>}
         {success && data.collectible && (
           <div className="card flex w-full animate-stamp items-center gap-4 p-4 text-left" role="status">
-            <img src={data.collectible.imageUrl} alt="" className="h-20 w-20 shrink-0 rounded-full bg-module-festival-bg object-cover shadow-e1" />
+            <span className="h-20 w-20 shrink-0 overflow-hidden rounded-full bg-module-festival-bg shadow-e1"><Img src={data.collectible.imageUrl} sizes="80px" eager className="h-full w-full object-cover" /></span>
             <div className="min-w-0 flex-1">
               <p className="text-footnote font-semibold text-module-festival">{t('live.flowers.found')}</p>
               <p className="text-title3">{data.collectible.name}</p>

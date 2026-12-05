@@ -15,6 +15,7 @@ import { DirectionsSheet } from '../../components/sheets/DirectionsSheet';
 import { InquirySheet } from '../../components/sheets/InquirySheet';
 import { features } from '../../config/features';
 import { LOCALE_NAMES } from '../../i18n';
+import { useSeo } from '../../lib/seo';
 
 /** G-14 · Tajriba kartochkasi — what's included, meeting point, route stops. */
 export default function ExperienceDetailPage() {
@@ -25,6 +26,7 @@ export default function ExperienceDetailPage() {
   const { add, pendingId } = useAddToPlan();
   const { data: exp, isLoading, error, refetch } = useQuery({ queryKey: ['experience', id], queryFn: () => api.get(`/experiences/${id}`) });
 
+  useSeo({ title: exp?.title, description: exp?.summary || exp?.description, image: exp?.coverUrl });
   if (isLoading) return <DetailSkeleton />;
   if (error) return <PageError error={error} onRetry={refetch} />;
 

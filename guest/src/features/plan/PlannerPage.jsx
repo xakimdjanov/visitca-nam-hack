@@ -232,7 +232,7 @@ function PlanResult({ plan, message, onReset }) {
               <li key={`${s.catalogType}-${s.catalogId}`} className="flex flex-col gap-1">
                 {s.travelFromPrevious && <p className="pl-[68px] text-caption1 text-label-secondary"><TravelText travel={s.travelFromPrevious} /></p>}
                 <Link to={hrefOf(s.item)} className="card flex items-center gap-3 p-3">
-                  <CoverArt item={s.item} className="h-14 w-14 shrink-0" rounded="rounded-md" iconSize={24} />
+                  <CoverArt item={s.item} className="h-14 w-14 shrink-0" rounded="rounded-md" iconSize={24} sizes="56px" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-headline">{s.item.title}</span>
                     <span className="block text-footnote text-label-secondary tnum">{f.time(s.startAt)}–{f.time(s.endAt)} · ≈ {f.duration(s.duration.minutes)} · <PriceText price={s.item.price} /></span>

@@ -22,7 +22,7 @@ function StopRow({ stop, onMenu }) {
     <li className="flex flex-col gap-1.5">
       {stop.travelFromPrevious && <p className="pl-[68px] text-caption1 text-label-secondary"><TravelText travel={stop.travelFromPrevious} /></p>}
       <div className="card flex items-center gap-3 p-3">
-        {item ? <CoverArt item={item} className="h-14 w-14 shrink-0" rounded="rounded-md" iconSize={24} /> : <span className="h-14 w-14 shrink-0 rounded-md bg-fill-tertiary" />}
+        {item ? <CoverArt item={item} className="h-14 w-14 shrink-0" rounded="rounded-md" iconSize={24} sizes="56px" /> : <span className="h-14 w-14 shrink-0 rounded-md bg-fill-tertiary" />}
         <Link to={item ? hrefOf(item) : '#'} className="min-w-0 flex-1">
           <p className="truncate text-headline">{item?.title || t('plan.unavailable')}</p>
           <p className="text-footnote text-label-secondary tnum">

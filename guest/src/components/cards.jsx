@@ -6,15 +6,16 @@ import { cn } from '../lib/cn';
 import { useFormat } from '../lib/format';
 import { moduleOf, iconFor, hrefOf } from './meta';
 import { PriceText, OpenPill, EventPill, TravelText, DurationText } from './truth';
+import { Img } from './Img';
 
 /** Cover image, or a module-colored placeholder with the category glyph (no stock photos). */
-export function CoverArt({ item, className, iconSize = 56, rounded = 'rounded-lg', overlay = false, children, eager = false }) {
+export function CoverArt({ item, className, iconSize = 56, rounded = 'rounded-lg', overlay = false, children, eager = false, sizes }) {
   const mod = moduleOf(item?.type);
   const Icon = iconFor(item);
   return (
     <div className={cn('relative overflow-hidden', rounded, className)} style={{ background: `linear-gradient(160deg, ${mod.bg} 0%, ${mod.color} 140%)` }}>
       {item?.coverUrl ? (
-        <img src={item.coverUrl} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        <Img src={item.coverUrl} sizes={sizes} eager={eager} className="absolute inset-0 h-full w-full object-cover" />
       ) : (
         <Icon size={iconSize} weight="light" aria-hidden className="absolute left-1/2 top-[42%] -translate-x-1/2 -translate-y-1/2 opacity-40" style={{ color: mod.color }} />
       )}
@@ -48,8 +49,8 @@ export function CatalogRow({ item, className }) {
   const { t } = useTranslation();
   const f = useFormat();
   return (
-    <Link to={hrefOf(item)} className={cn('card pressable flex gap-3 p-3', className)}>
-      <CoverArt item={item} className="h-[76px] w-[76px] shrink-0" rounded="rounded-md" iconSize={30} />
+    <Link to={hrefOf(item)} className={cn('card pressable flex gap-3 p-3 motion-safe:animate-rise', className)}>
+      <CoverArt item={item} className="h-[76px] w-[76px] shrink-0" rounded="rounded-md" iconSize={30} sizes="76px" />
       <div className="min-w-0 flex-1">
         <div className="flex items-start gap-1.5">
           <h3 className="line-clamp-2 min-w-0 flex-1 text-headline text-label-primary">{item.title}</h3>
@@ -75,8 +76,8 @@ export function CatalogTile({ item, className }) {
   const { t } = useTranslation();
   const f = useFormat();
   return (
-    <Link to={hrefOf(item)} className={cn('pressable flex w-[168px] shrink-0 flex-col', className)}>
-      <CoverArt item={item} className="aspect-[3/2] w-full" rounded="rounded-md" iconSize={36} />
+    <Link to={hrefOf(item)} className={cn('pressable flex w-[168px] shrink-0 flex-col motion-safe:animate-rise', className)}>
+      <CoverArt item={item} className="aspect-[3/2] w-full" rounded="rounded-md" iconSize={36} sizes="168px" />
       <h3 className="mt-2 line-clamp-2 text-subhead font-semibold text-label-primary">{item.title}</h3>
       <p className="truncate text-footnote text-label-secondary">{metaLine(item, t, f)}</p>
       <p className="text-footnote"><PriceText price={item.price} /></p>
@@ -90,8 +91,8 @@ export function HeroCard({ item, className }) {
   const f = useFormat();
   const Icon = iconFor(item);
   return (
-    <Link to={hrefOf(item)} className={cn('pressable block w-[78%] max-w-[300px] shrink-0 snap-start', className)}>
-      <CoverArt item={item} className="aspect-[4/5] w-full" rounded="rounded-xl" iconSize={84} overlay>
+    <Link to={hrefOf(item)} className={cn('pressable block w-[78%] max-w-[300px] shrink-0 snap-start motion-safe:animate-rise', className)}>
+      <CoverArt item={item} className="aspect-[4/5] w-full" rounded="rounded-xl" iconSize={84} overlay sizes="300px">
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           <Pill tone="light" icon={Icon}>{t(`module.${item.type}`)}</Pill>
           {item.type === 'festival' && <EventPill festival={item} light />}
@@ -126,7 +127,7 @@ export function NextDestinationCard({ item, onAddToPlan, adding = false, classNa
         {item.isSponsored && <Pill tone="outline" className="ml-auto shrink-0">{t('trust.sponsored')}</Pill>}
       </div>
       <Link to={hrefOf(item)} className="flex gap-3">
-        <CoverArt item={item} className="h-24 w-24 shrink-0" rounded="rounded-md" iconSize={36} />
+        <CoverArt item={item} className="h-24 w-24 shrink-0" rounded="rounded-md" iconSize={36} sizes="96px" />
         <div className="min-w-0 flex-1">
           <h3 className="line-clamp-2 text-headline text-label-primary">{item.title}</h3>
           <p className="truncate text-footnote text-label-secondary">{metaLine(item, t, f)}</p>
@@ -158,7 +159,7 @@ export function QuestCard({ quest, className }) {
   const going = p?.status === 'active' || p?.status === 'paused';
   const pseudoBtn = 'mt-4 flex min-h-11 w-full items-center justify-center rounded-full text-subhead font-semibold';
   return (
-    <Link to={`/quests/${quest.id}`} className={cn('card pressable block overflow-hidden', className)}>
+    <Link to={`/quests/${quest.id}`} className={cn('card pressable block overflow-hidden motion-safe:animate-rise', className)}>
       <CoverArt item={quest} className="aspect-[12/5] w-full" rounded="rounded-none" iconSize={64} />
       <div className="p-4">
         <h3 className="text-headline text-label-primary">{quest.title}</h3>

@@ -13,6 +13,7 @@ import { useActiveQuest, useQuest } from '../lib/queries';
 import { onQueueChange, queueSize } from '../lib/offlineQueue';
 import { errorText } from '../lib/errors';
 import { ApiError } from '../lib/api';
+import { useSeoDefaults } from '../lib/seo';
 
 // Figma Nav/TabBar: Asosiy · Xarita · Quest · Pasport · Profil (Phosphor icons, regular weight)
 const TABS = [
@@ -40,8 +41,8 @@ export function TabBar() {
         >
           {({ isActive }) => (
             <>
-              {isActive && <span aria-hidden className="absolute inset-y-1.5 inset-x-0.5 rounded-full bg-tint-bg" />}
-              <Icon size={24} weight={isActive ? 'fill' : 'regular'} className="relative" />
+              {isActive && <span aria-hidden className="absolute inset-y-1.5 inset-x-0.5 rounded-full bg-tint-bg motion-safe:animate-pill-in" />}
+              <Icon size={24} weight={isActive ? 'fill' : 'regular'} className={cn('relative', isActive && 'motion-safe:animate-pop')} />
               <span className="relative max-w-full truncate px-0.5">{t(`tabs.${key}`)}</span>
             </>
           )}
@@ -121,6 +122,7 @@ const HIDE_CHROME = [/^\/scan/, /^\/onboarding/, /^\/c\//, /^\/quests\/[^/]+\/do
 /** Shell: page + floating Journey bar + tab bar (content never sits under them). */
 export function AppLayout() {
   const { pathname } = useLocation();
+  useSeoDefaults();
   const hide = HIDE_CHROME.some((re) => re.test(pathname));
   const chrome = useRef(null);
   useEffect(() => {
@@ -139,7 +141,9 @@ export function AppLayout() {
     <>
       <OfflineBanner />
       <main id="main" className={hide ? '' : 'page-pad'}>
-        <Outlet />
+        <div key={pathname} className="motion-safe:animate-page-in">
+          <Outlet />
+        </div>
       </main>
       {!hide && (
         <div ref={chrome} className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-[430px] flex-col gap-2 px-4" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 8px)' }}>

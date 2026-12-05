@@ -68,12 +68,22 @@ export default {
           '100%': { transform: 'translateY(90vh) rotate(540deg)', opacity: '0' },
         },
         toastIn: { from: { transform: 'translateY(-120%)', opacity: '0' }, to: { transform: 'translateY(0)', opacity: '1' } },
+        pageIn: { from: { opacity: '0' }, to: { opacity: '1' } },
+        rise: { from: { opacity: '0', transform: 'translateY(10px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
+        pillIn: { from: { opacity: '0', transform: 'scale(.82)' }, to: { opacity: '1', transform: 'scale(1)' } },
+        pop: { '0%': { transform: 'scale(.82)' }, '55%': { transform: 'scale(1.1)' }, '100%': { transform: 'scale(1)' } },
       },
       animation: {
         shimmer: 'shimmer 1.4s linear infinite',
         'pulse-dot': 'pulseDot 1.6s ease-in-out infinite',
         'sheet-in': 'sheetIn 400ms cubic-bezier(.32,.72,0,1)',
         'fade-in': 'fadeIn 200ms ease-out',
+        // page fade is opacity-only: a transform would re-anchor position:fixed children (map, sheets) mid-animation
+        'page-in': 'pageIn 220ms ease-out',
+        // `backwards` (not `both`) so .pressable:active can still scale the card after the entrance
+        rise: 'rise 360ms cubic-bezier(.2,.8,.2,1) backwards',
+        'pill-in': 'pillIn 260ms cubic-bezier(.34,1.4,.64,1)',
+        pop: 'pop 320ms cubic-bezier(.34,1.4,.64,1)',
         stamp: 'stamp 450ms cubic-bezier(.34,1.4,.64,1) both',
         confetti: 'confetti 1.8s ease-in forwards',
         'toast-in': 'toastIn 300ms cubic-bezier(.32,.72,0,1)',

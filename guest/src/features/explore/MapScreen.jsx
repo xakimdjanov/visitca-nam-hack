@@ -43,7 +43,7 @@ function MapCard({ item, active, onOpen, cardRef }) {
       onClick={() => onOpen(item)}
       className={cn('pressable flex w-[84%] max-w-[340px] shrink-0 snap-center items-center gap-3 rounded-xl bg-bg-primary p-2.5 text-left shadow-e2 ring-2', active ? 'ring-tint-text' : 'ring-transparent')}
     >
-      <CoverArt item={item} className="h-[76px] w-[76px] shrink-0" rounded="rounded-md" iconSize={30} />
+      <CoverArt item={item} className="h-[76px] w-[76px] shrink-0" rounded="rounded-md" iconSize={30} sizes="76px" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-start gap-1.5">
           <span className="line-clamp-1 min-w-0 flex-1 text-headline text-label-primary">{item.title}</span>

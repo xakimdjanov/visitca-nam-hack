@@ -14,6 +14,7 @@ import { PriceText, SourceBlock, FallbackNote, InfoStrip, DurationText } from '.
 import { Description, RouteStops } from '../../components/detail';
 import { InquirySheet } from '../../components/sheets/InquirySheet';
 import { features } from '../../config/features';
+import { useSeo } from '../../lib/seo';
 
 function SafetyRow({ icon: Icon, label, value }) {
   return (
@@ -36,6 +37,7 @@ export default function NatureDetailPage() {
   const [inquiry, setInquiry] = useState(false);
   const { data: trip, isLoading, error, refetch } = useQuery({ queryKey: ['nature', id], queryFn: () => api.get(`/nature/${id}`) });
 
+  useSeo({ title: trip?.title, description: trip?.summary || trip?.description, image: trip?.coverUrl });
   if (isLoading) return <DetailSkeleton />;
   if (error) return <PageError error={error} onRetry={refetch} />;
 

@@ -8,10 +8,12 @@ import { api } from '../../lib/api';
 import { LargeTitle, ErrorCard, ListSkeleton } from '../../components/layout';
 import { QuestCard } from '../../components/cards';
 import { QUEST_THEMES } from '../../components/meta';
+import { useSeo } from '../../lib/seo';
 
 /** G-17 · Questlar — active first, theme chips. */
 export default function QuestsPage() {
   const { t } = useTranslation();
+  useSeo({ title: t('tabs.quest') });
   const [theme, setTheme] = useState(null);
   const { data, isLoading, isError, error, refetch } = useQuests(theme);
   const items = data?.items || [];

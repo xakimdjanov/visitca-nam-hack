@@ -5,6 +5,7 @@ import { Clock, Wheelchair, MapPin, Bus } from '@phosphor-icons/react';
 import { Pill, Spinner } from '../ui';
 import { cn } from '../lib/cn';
 import { useFormat, tashkentParts } from '../lib/format';
+import { Img } from './Img';
 
 const MapView = lazy(() => import('./MapView'));
 
@@ -77,7 +78,7 @@ export function MediaStrip({ media }) {
       <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4">
         {photos.map((m) => (
           <figure key={m.url} className="w-[260px] shrink-0 snap-start">
-            <img src={m.url} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-md object-cover" />
+            <div className="aspect-[4/3] w-full overflow-hidden rounded-md bg-fill-tertiary"><Img src={m.url} sizes="260px" className="h-full w-full object-cover" /></div>
             {(m.attribution || m.license) && <figcaption className="mt-1 truncate text-caption2 text-label-secondary">{[m.attribution, m.license].filter(Boolean).join(' · ')}</figcaption>}
           </figure>
         ))}

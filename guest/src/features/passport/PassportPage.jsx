@@ -15,6 +15,7 @@ import { SavePassportSheet } from '../../components/sheets/SavePassportSheet';
 import { Ledger } from './PointsPage';
 import { Rewards } from './Rewards';
 import { features } from '../../config/features';
+import { Img } from '../../components/Img';
 
 const TABS = ['stamps', 'history', ...(features.rewards ? ['rewards'] : [])];
 
@@ -108,7 +109,7 @@ function Flowers({ flowers }) {
       <div className="card grid grid-cols-3 gap-x-2 gap-y-4 p-4">
         {flowers.map((x) => (
           <figure key={x.checkpointId} className="flex flex-col items-center gap-1.5 text-center">
-            <img src={x.imageUrl} alt="" loading="lazy" className="h-[72px] w-[72px] rounded-full bg-module-festival-bg object-cover" />
+            <span className="block h-[72px] w-[72px] overflow-hidden rounded-full bg-module-festival-bg"><Img src={x.imageUrl} sizes="72px" className="h-full w-full object-cover" /></span>
             <figcaption className="line-clamp-2 text-caption1 font-medium">{x.name}</figcaption>
             <span className="text-caption2 text-label-tertiary">{f.date(x.collectedAt, { short: true })}</span>
           </figure>

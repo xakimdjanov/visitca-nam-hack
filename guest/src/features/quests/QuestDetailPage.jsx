@@ -14,6 +14,7 @@ import { HeroBar, PageError, DetailSkeleton } from '../../components/layout';
 import { CoverArt } from '../../components/cards';
 import { SourceBlock, InfoStrip } from '../../components/truth';
 import { Description } from '../../components/detail';
+import { useSeo } from '../../lib/seo';
 
 const MapView = lazy(() => import('../../components/MapView'));
 
@@ -79,6 +80,7 @@ export default function QuestDetailPage() {
     onError: (err) => toast.show({ type: 'error', text: errorText(err, t) }),
   });
 
+  useSeo({ title: quest?.title, description: quest?.summary || quest?.description, image: quest?.coverUrl });
   if (isLoading) return <DetailSkeleton />;
   if (error) return <PageError error={error} onRetry={refetch} />;
 

@@ -6,9 +6,11 @@ import { api } from '../lib/api';
 import { InlineBar, ErrorCard, ListSkeleton } from './layout';
 import { CatalogRow } from './cards';
 import { CATEGORIES_BY_TYPE, moduleOf } from './meta';
+import { useSeo } from '../lib/seo';
 
 /** Shared list screen for experiences (G-13) and nature trips (G-15): category chips + cursor list. */
 export function ModuleListPage({ type, path, title, intro, extraFilters, extraQuery = {} }) {
+  useSeo({ title, description: intro });
   const { t } = useTranslation();
   const [category, setCategory] = useState(null);
   const query = { category, ...extraQuery };

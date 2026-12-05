@@ -4,6 +4,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { moduleOf, iconFor } from './meta';
 import { useMapConfig, loadYmaps3 } from '../lib/yandexMaps';
+import { imgUrl } from '../lib/img';
 
 const NAMANGAN = { lat: 40.9983, lng: 71.6726 };
 const NO_PADDING = { top: 0, bottom: 0 };
@@ -42,7 +43,7 @@ function pinHtml(item, { label = null, selected = false, glyphs }) {
   const size = selected ? 48 : item.small ? 30 : 36;
   let inner;
   if (label != null) inner = `<span style="font:700 14px/1 Inter,sans-serif;color:#fff">${esc(label)}</span>`;
-  else if (item.coverUrl) inner = `<img src="${esc(item.coverUrl)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'">`;
+  else if (item.coverUrl) inner = `<img src="${esc(imgUrl(item.coverUrl, 128))}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'">`;
   else {
     const svg = glyphs.get(item.icon || iconFor(item));
     const px = selected ? 24 : item.small ? 16 : 18;
