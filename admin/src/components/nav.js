@@ -1,6 +1,6 @@
 import {
   SquaresFour, ChartLine, ShieldCheck, MapPin, Confetti, Flag, HandPalm, Mountains, QrCode, IdentificationBadge, Eye,
-  FileText, ChatCircle, WarningCircle, Storefront, Gift, UsersThree, GearSix,
+  FileText, ChatCircle, WarningCircle, Storefront, Gift, UsersThree, GearSix, ChartBar, Ticket, Gauge, Megaphone, Lifebuoy, Car,
 } from '@phosphor-icons/react';
 import { features } from '../config/features';
 
@@ -19,6 +19,11 @@ export const NAV = [
   { to: '/qr', key: 'qr', icon: QrCode, perm: 'qr:manage' },
   { to: '/experiences', key: 'experiences', icon: HandPalm, perm: 'experiences:read' },
   { to: '/nature', key: 'nature', icon: Mountains, perm: 'nature:read' },
+  { group: 'festivalOps' },
+  { to: '/control', key: 'control', icon: Gauge, perm: 'control:read', feature: 'festivalZones' },
+  { to: '/incidents', key: 'incidents', icon: Lifebuoy, perm: 'incidents:read', feature: 'festivalZones' },
+  { to: '/alerts', key: 'alerts', icon: Megaphone, perm: 'alerts:manage', feature: 'festivalZones' },
+  { to: '/parking', key: 'parking', icon: Car, perm: 'parking:status', feature: 'festivalZones' },
   { group: 'operations' },
   { to: '/moderation', key: 'moderation', icon: ShieldCheck, anyPerm: PUBLISH_PERMS, badge: 'moderation' },
   { to: '/inquiries', key: 'inquiries', icon: ChatCircle, perm: 'inquiries:read', badge: 'inquiries' },
@@ -27,6 +32,8 @@ export const NAV = [
   { to: '/partners', key: 'partners', icon: Storefront, perm: 'applications:read' },
   { to: '/applications', key: 'applications', icon: IdentificationBadge, perm: 'applications:read', badge: 'applications' },
   { to: '/bonuses', key: 'bonuses', icon: Gift, perm: 'rewards:read' },
+  { to: '/partner-kpis', key: 'partnerKpis', icon: ChartBar, perm: 'partner:kpis', feature: 'partnerKpis' },
+  { to: '/redeem', key: 'redeem', icon: Ticket, perm: 'rewards:redeem', feature: 'redeem' },
   { group: 'system' },
   { to: '/staff', key: 'staff', icon: UsersThree, perm: 'staff:manage' },
   { to: '/audit', key: 'audit', icon: Eye, perm: 'audit:read' },

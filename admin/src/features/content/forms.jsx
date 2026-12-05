@@ -1,8 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { useFieldArray, useFormContext, useWatch, Controller } from 'react-hook-form';
 import { z } from 'zod';
-import { Plus, Trash, UploadSimple } from '@phosphor-icons/react';
-import { useRef } from 'react';
+import { Plus, Trash, UploadSimple, Pulse } from '@phosphor-icons/react';
+import { useRef, useState } from 'react';
+import { useAuth } from '../../lib/auth';
+import { features } from '../../config/features';
+import { SessionStatusDialog } from '../festivalOps/SessionStatusDialog';
 import { errorText } from '../../lib/errors';
 import { Button, Card, Checkbox, Input, Select, IconButton } from '../../ui';
 import { useToast } from '../../ui/Toast';
@@ -91,6 +94,7 @@ export function toForm(resource, e) {
         organizerId: e?.organizerId || null,
         startAt: e?.startAt || null,
         endAt: e?.endAt || null,
+        datesAreEstimate: Boolean(e?.datesAreEstimate),
         parkingText: fromI18n(e?.parkingText),
         parkingCapacity: e?.parkingCapacity ?? '',
         parkingCapacityIsEstimate: e?.parkingCapacityIsEstimate ?? true,
@@ -99,6 +103,7 @@ export function toForm(resource, e) {
         accessibilityNote: fromI18n(e?.accessibilityNote),
         sessions: (e?.sessions || []).slice().sort((a, b) => a.startAt.localeCompare(b.startAt)).map((s) => ({
           kind: s.kind || 'stage', title: fromI18n(s.title), stage: fromI18n(s.stage), locationId: s.locationId || null, startAt: s.startAt, endAt: s.endAt, status: s.status || 'scheduled',
+          sid: s.id || null, // server id (B6 status menu); never sent back
         })),
       };
     case 'quests':
@@ -151,7 +156,7 @@ export function toForm(resource, e) {
 }
 
 /** Form -> request body. Only fields the backend schema knows (unknown fields are rejected). */
-export function toPayload(resource, v, { isNew, canPublish, scopeId }) {
+export function toPayload(resource, v, { isNew, canPublish, scopeId, sessionsDirty = true }) {
   const i = (x) => toI18n(x, isNew);
   const unknownPrice = v.priceStatus === 'unknown';
   const body = {
@@ -204,15 +209,18 @@ export function toPayload(resource, v, { isNew, canPublish, scopeId }) {
         ...(isNew && scopeId && { organizerId: scopeId }),
         startAt: v.startAt,
         endAt: v.endAt,
+        datesAreEstimate: Boolean(v.datesAreEstimate),
         parkingText: i(v.parkingText),
         parkingCapacity: numOrNull(v.parkingCapacity),
         parkingCapacityIsEstimate: Boolean(v.parkingCapacityIsEstimate),
         walkFromCenterMin: numOrNull(v.walkFromCenterMin),
         walkFromCenterM: numOrNull(v.walkFromCenterM),
         accessibilityNote: i(v.accessibilityNote),
-        sessions: v.sessions.map((s) => ({
-          kind: s.kind, title: toI18n(s.title, true) || { uz: '' }, stage: toI18n(s.stage, true) || null, locationId: s.locationId || null, startAt: s.startAt, endAt: s.endAt, status: s.status,
-        })),
+        // The backend replaces every session on save (new ids, no "postponed", no reason) — send them only when edited,
+        // so statuses set from the "Holat" menu survive saving other fields.
+        sessions: isNew || sessionsDirty ? v.sessions.map((s) => ({
+          kind: s.kind, title: toI18n(s.title, true) || { uz: '' }, stage: toI18n(s.stage, true) || null, locationId: s.locationId || null, startAt: s.startAt, endAt: s.endAt, status: s.status === 'postponed' ? 'changed' : s.status,
+        })) : undefined,
       };
       break;
     case 'quests':
@@ -402,9 +410,18 @@ function PracticalCard({ lang }) {
 
 function SessionsEditor({ lang }) {
   const { t } = useTranslation();
-  const { control, register, formState: { errors } } = useFormContext();
+  const { can } = useAuth();
+  const { control, register, getValues, setValue, formState: { errors } } = useFormContext();
   const { fields, append, remove } = useFieldArray({ control, name: 'sessions' });
   const startAt = useWatch({ control, name: 'startAt' });
+  const [statusFor, setStatusFor] = useState(null); // index
+  const statusMenu = features.festivalZones && can('sessions:status');
+  const applyStatus = (idx, dto) => {
+    // mirror the server without marking the form dirty
+    setValue(`sessions.${idx}.status`, dto.status, { shouldDirty: false });
+    setValue(`sessions.${idx}.startAt`, dto.startAt, { shouldDirty: false });
+    setValue(`sessions.${idx}.endAt`, dto.endAt, { shouldDirty: false });
+  };
   return (
     <Card
       title={t('editor.sessions', { count: fields.length })}
@@ -420,17 +437,26 @@ function SessionsEditor({ lang }) {
               <Select className="col-span-2" label={t('editor.sessionKind')} options={ENUMS.sessionKinds.map((k) => ({ value: k, label: t(`sessionKind.${k}`) }))} {...register(`sessions.${idx}.kind`)} />
               <div className="col-span-2"><DateTimeField name={`sessions.${idx}.startAt`} label={t('editor.start')} required /></div>
               <div className="col-span-2"><DateTimeField name={`sessions.${idx}.endAt`} label={t('editor.end')} required /></div>
-              <Select className="col-span-2" label={t('editor.sessionStatus')} options={ENUMS.sessionStatus.map((k) => ({ value: k, label: t(`sessionStatus.${k}`) }))} {...register(`sessions.${idx}.status`)} />
+              <Select className="col-span-2" label={t('editor.sessionStatus')} options={[...ENUMS.sessionStatus.map((k) => ({ value: k, label: t(`sessionStatus.${k}`) })), { value: 'postponed', label: t('fops.session.postponed'), disabled: true }]} {...register(`sessions.${idx}.status`)} />
               <div className="col-span-3">
                 <Controller control={control} name={`sessions.${idx}.locationId`} render={({ field }) => <LocationPicker value={field.value} onChange={field.onChange} label={t('editor.sessionLocation')} />} />
               </div>
-              <div className="col-span-1 flex items-end justify-end">
+              <div className="col-span-1 flex flex-col items-end justify-end gap-2">
+                {statusMenu && getValues(`sessions.${idx}.sid`) && <Button variant="tinted" size="s" icon={Pulse} onClick={() => setStatusFor(idx)}>{t('fops.session.menu')}</Button>}
                 <Button variant="destructive-tinted" size="s" icon={Trash} onClick={() => remove(idx)}>{t('common.remove')}</Button>
               </div>
             </div>
           </li>
         ))}
       </ol>
+      {statusFor != null && (
+        <SessionStatusDialog
+          open
+          session={getValues(`sessions.${statusFor}`)}
+          onClose={() => setStatusFor(null)}
+          onSaved={(dto) => applyStatus(statusFor, dto)}
+        />
+      )}
     </Card>
   );
 }
@@ -486,7 +512,7 @@ function BasicsCard({ resource, categoryField = 'category', categoryEnum, catego
 export function ResourceForm({ resource, lang, entity, festivals }) {
   const { t } = useTranslation();
   const mediaEntity = entity?.id ? { type: { locations: 'location', festivals: 'festival', quests: 'quest', experiences: 'experience', nature: 'nature' }[resource], id: entity.id } : null;
-  const { register } = useFormContext();
+  const { register, control } = useFormContext();
   switch (resource) {
     case 'locations':
       return (
@@ -517,6 +543,7 @@ export function ResourceForm({ resource, lang, entity, festivals }) {
           <BasicsCard resource={resource} categoryEnum="festivalCategories" categoryPrefix="festivalCategory" categoryRequired={false}>
             <DateTimeField name="startAt" label={t('editor.start')} required />
             <DateTimeField name="endAt" label={t('editor.end')} required />
+            <div className="col-span-2"><Controller control={control} name="datesAreEstimate" render={({ field }) => <Checkbox checked={Boolean(field.value)} onChange={(e) => field.onChange(e.target.checked)} label={t('editor.datesEstimate')} />} /></div>
             <div className="col-span-2"><LocationPickerField name="locationId" label={t('editor.venue')} /></div>
           </BasicsCard>
           <TextSection lang={lang} />

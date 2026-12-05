@@ -8,6 +8,8 @@ import { ToastProvider, Spinner } from './ui';
 import { Shell } from './components/Shell';
 
 
+import { features } from './config/features';
+
 const LoginPage = lazy(() => import('./features/auth/LoginPage'));
 const ForgotPage = lazy(() => import('./features/auth/ForgotPage'));
 const ApplyPage = lazy(() => import('./features/apply/ApplyPage'));
@@ -31,6 +33,14 @@ const SettingsPage = lazy(() => import('./features/settings/SettingsPage'));
 const ComplaintsPage = lazy(() => import('./features/complaints/ComplaintsPage'));
 const InquiriesPage = lazy(() => import('./features/inquiries/InquiriesPage'));
 const BonusesPage = lazy(() => import('./features/bonuses/BonusesPage'));
+const PartnerKpisPage = lazy(() => import('./features/partner/PartnerKpisPage'));
+const RedeemPage = lazy(() => import('./features/partner/RedeemPage'));
+const ControlListPage = lazy(() => import('./features/festivalOps/ControlListPage'));
+const ControlPage = lazy(() => import('./features/festivalOps/ControlPage'));
+const ZonesPage = lazy(() => import('./features/festivalOps/ZonesPage'));
+const AlertsPage = lazy(() => import('./features/festivalOps/AlertsPage'));
+const IncidentsPage = lazy(() => import('./features/festivalOps/IncidentsPage'));
+const ParkingPage = lazy(() => import('./features/festivalOps/ParkingPage'));
 
 const RESOURCES = ['locations', 'festivals', 'quests', 'experiences', 'nature'];
 
@@ -57,7 +67,7 @@ function Can({ perm, anyPerm, children }) {
 /** Public (shell-less) pages are responsive; the console itself is desktop ≥ 1024. */
 function BodyClass() {
   const { pathname } = useLocation();
-  const isPublic = ['/login', '/forgot', '/apply', '/verify-email'].some((p) => pathname.startsWith(p));
+  const isPublic = ['/login', '/forgot', '/apply', '/verify-email', '/redeem'].some((p) => pathname.startsWith(p));
   useEffect(() => { document.body.classList.toggle('public-page', isPublic); }, [isPublic]);
   return null;
 }
@@ -83,6 +93,7 @@ export default function App() {
                 <Route path="/apply" element={<ApplyPage />} />
                 <Route path="/apply/status" element={<ApplyStatusPage />} />
                 <Route path="/verify-email" element={<VerifyEmailPage />} />
+                {features.redeem && <Route path="/redeem" element={<RequireAuth><Can perm="rewards:redeem"><RedeemPage /></Can></RequireAuth>} />}
                 <Route element={<RequireAuth><Shell /></RequireAuth>}>
                   <Route index element={<HomePage />} />
                   <Route path="analytics" element={<Can perm="analytics:read"><AnalyticsPage /></Can>} />
@@ -105,6 +116,17 @@ export default function App() {
                   <Route path="bonuses" element={<Can perm="rewards:read"><BonusesPage /></Can>} />
                   <Route path="inquiries" element={<Can perm="inquiries:read"><InquiriesPage /></Can>} />
                   <Route path="complaints" element={<Can perm="feedback:read"><ComplaintsPage /></Can>} />
+                  {features.partnerKpis && <Route path="partner-kpis" element={<Can perm="partner:kpis"><PartnerKpisPage /></Can>} />}
+                  {features.festivalZones && (
+                    <>
+                      <Route path="control" element={<Can perm="control:read"><ControlListPage /></Can>} />
+                      <Route path="festivals/:id/control" element={<Can perm="control:read"><ControlPage /></Can>} />
+                      <Route path="festivals/:id/zones" element={<Can perm="zones:manage"><ZonesPage /></Can>} />
+                      <Route path="alerts" element={<Can perm="alerts:manage"><AlertsPage /></Can>} />
+                      <Route path="incidents" element={<Can perm="incidents:read"><IncidentsPage /></Can>} />
+                      <Route path="parking" element={<Can perm="parking:status"><ParkingPage /></Can>} />
+                    </>
+                  )}
                   <Route path="profile" element={<ProfilePage />} />
                   <Route path="*" element={<NotFoundPage />} />
                 </Route>

@@ -19,6 +19,7 @@ import { useToast } from '../../ui/Toast';
 import { PageHeader } from '../../components/Shell';
 import { RESOURCES, slugify, toI18n, emptyI18n } from './config';
 import { SCHEMAS, toForm, toPayload, ResourceForm } from './forms';
+import { features } from '../../config/features';
 import {
   LangTabs, TrustSection, PriceSection, CoverField, SponsoredToggle, useUnsavedWarning,
 } from './fields';
@@ -108,7 +109,7 @@ export default function ContentEditorPage({ resource }) {
   });
 
   const methods = useForm({ resolver: zodResolver(SCHEMAS[resource]), defaultValues: toForm(resource, null), mode: 'onBlur' });
-  const { handleSubmit, reset, setValue, setError, control, formState: { isDirty, errors } } = methods;
+  const { handleSubmit, reset, setValue, setError, control, formState: { isDirty, errors, dirtyFields } } = methods;
   useEffect(() => { if (entity) reset(toForm(resource, entity)); }, [entity, reset, resource]);
   useUnsavedWarning(isDirty && canWrite);
 
@@ -125,7 +126,7 @@ export default function ContentEditorPage({ resource }) {
   };
 
   const persist = async (values, next) => {
-    const body = toPayload(resource, values, { isNew, canPublish, scopeId });
+    const body = toPayload(resource, values, { isNew, canPublish, scopeId, sessionsDirty: Boolean(dirtyFields.sessions) });
     let saved = isNew ? await api.post(`/admin/${resource}`, body) : await api.patch(`/admin/${resource}/${id}`, body);
     if (next === 'submit' && saved.status === 'draft') saved = await api.post(`/admin/${resource}/${saved.id}/submit`);
     if (next === 'publish' && ['draft', 'review'].includes(saved.status)) saved = await api.post(`/admin/${resource}/${saved.id}/publish`);
@@ -203,6 +204,8 @@ export default function ContentEditorPage({ resource }) {
         actions={(
           <>
             {resource === 'quests' && !isNew && <Pill tone={entity.isActive ? 'success' : 'neutral'} dot>{entity.isActive ? t('quest.active') : t('quest.inactive')}</Pill>}
+            {resource === 'festivals' && !isNew && features.festivalZones && can('control:read') && <Button size="s" variant="gray" to={`/festivals/${id}/control`}>{t('nav.control')}</Button>}
+            {resource === 'festivals' && !isNew && features.festivalZones && can('zones:manage') && <Button size="s" variant="gray" to={`/festivals/${id}/zones`}>{t('fops.zones.title')}</Button>}
             {WORKFLOW.includes(status || 'draft') ? <WorkflowStepper status={status || 'draft'} /> : <StatusPill status={status} />}
           </>
         )}

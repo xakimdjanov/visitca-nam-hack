@@ -11,9 +11,13 @@ import {
 } from '../../ui';
 import { PageHeader } from '../../components/Shell';
 import { useRegions, regionOptions } from '../content/fields';
+import { features } from '../../config/features';
+import { FestivalSelect } from '../festivalOps/shared';
 
-export const ROLES = ['super_admin', 'moderator', 'regional_admin', 'gov_viewer', 'organizer', 'partner', 'guide'];
-const ROLE_SCOPE = { super_admin: 'global', moderator: 'global', gov_viewer: 'global', regional_admin: 'region', organizer: 'partner', partner: 'partner', guide: 'partner' };
+export const ROLES = ['super_admin', 'moderator', 'regional_admin', 'gov_viewer', 'organizer', 'partner', 'guide', ...(features.festivalZones ? ['zone_operator', 'support_operator'] : [])];
+const ROLE_SCOPE = {
+  super_admin: 'global', moderator: 'global', gov_viewer: 'global', regional_admin: 'region', organizer: 'partner', partner: 'partner', guide: 'partner', zone_operator: 'festival', support_operator: 'festival',
+};
 const ROLE_TONE = { super_admin: 'tint', moderator: 'info', organizer: 'warning' };
 
 const initials = (s) => (s || '?').replace(/[^\p{L}\s]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
@@ -31,19 +35,24 @@ function StaffDialog({ open, onClose, member, partnerOptions }) {
   const role0 = member?.roles?.[0];
   const [v, setV] = useState(() => ({
     email: member?.email || '', fullName: member?.fullName || '', phone: member?.phone || '', position: member?.position || '',
-    role: role0?.role || 'moderator', scopeId: role0?.scopeId || '',
+    role: role0?.role || 'moderator', scopeId: role0?.scopeId || '', zoneIds: member?.zoneIds || [],
   }));
   const [err, setErr] = useState(null);
-  const set = (k) => (e) => setV((s) => ({ ...s, [k]: e.target.value, ...(k === 'role' && { scopeId: '' }) }));
+  const set = (k) => (e) => setV((s) => ({ ...s, [k]: e.target.value, ...((k === 'role' || k === 'scopeId') && { zoneIds: [] }), ...(k === 'role' && { scopeId: '' }) }));
+  const zoneOp = v.role === 'zone_operator';
+  const festivalZones = useQuery({ queryKey: ['ops-zones', v.scopeId], queryFn: () => api.get(`/admin/festivals/${v.scopeId}/zones`), enabled: zoneOp && Boolean(v.scopeId) });
+  const toggleZone = (id) => setV((s) => ({ ...s, zoneIds: s.zoneIds.includes(id) ? s.zoneIds.filter((z) => z !== id) : [...s.zoneIds, id] }));
   const scopeType = ROLE_SCOPE[v.role];
   const roles = [{ role: v.role, ...(scopeType !== 'global' && { scopeId: v.scopeId }) }];
 
   const save = useMutation({
     mutationFn: async () => {
-      if (!member) return api.post('/admin/staff', { email: v.email.trim(), fullName: v.fullName.trim(), phone: v.phone || undefined, position: v.position || undefined, roles });
-      await api.patch(`/admin/staff/${member.id}`, { fullName: v.fullName.trim(), phone: v.phone || null, position: v.position || null });
+      if (!member) return api.post('/admin/staff', { email: v.email.trim(), fullName: v.fullName.trim(), phone: v.phone || undefined, position: v.position || undefined, roles, ...(zoneOp && { zoneIds: v.zoneIds }) });
       const changed = role0?.role !== v.role || (role0?.scopeId || '') !== (v.scopeId || '') || member.roles.length !== 1;
-      return changed ? api.put(`/admin/staff/${member.id}/roles`, { roles }) : null;
+      // roles first: moving an operator to another festival resets their zones on the server
+      const res = changed ? await api.put(`/admin/staff/${member.id}/roles`, { roles }) : null;
+      await api.patch(`/admin/staff/${member.id}`, { fullName: v.fullName.trim(), phone: v.phone || null, position: v.position || null, ...(zoneOp && { zoneIds: v.zoneIds }) });
+      return res;
     },
     onSuccess: (res) => {
       qc.invalidateQueries({ queryKey: ['staff'] });
@@ -71,6 +80,17 @@ function StaffDialog({ open, onClose, member, partnerOptions }) {
         </div>
         <Select label={t('staff.role')} required value={v.role} onChange={set('role')} options={ROLES.map((r) => ({ value: r, label: t(`role.${r}`) }))} />
         {scopeType === 'region' && <Select label={t('staff.scopeRegion')} required placeholder={t('common.choose')} value={v.scopeId} onChange={set('scopeId')} options={regionOptions(regions.data)} />}
+        {scopeType === 'festival' && <FestivalSelect label={t('staff.scopeFestival')} value={v.scopeId} onChange={(id) => set('scopeId')({ target: { value: id || '' } })} />}
+        {zoneOp && v.scopeId && (
+          <fieldset>
+            <legend className="field-label">{t('staff.zones')}</legend>
+            {festivalZones.data?.items?.length ? (
+              <div className="flex flex-wrap gap-2">
+                {festivalZones.data.items.map((z) => <Chip key={z.id} selected={v.zoneIds.includes(z.id)} onClick={() => toggleZone(z.id)}>{z.name}</Chip>)}
+              </div>
+            ) : <p className="text-footnote text-label-secondary">{festivalZones.isLoading ? t('common.loading') : t('staff.noZones')}</p>}
+          </fieldset>
+        )}
         {scopeType === 'partner' && (
           <Select label={t('staff.scopePartner')} required placeholder={t('common.choose')} value={v.scopeId} onChange={set('scopeId')} options={partnerOptions}
             hint={partnerOptions.length ? undefined : t('staff.noPartners')} />
