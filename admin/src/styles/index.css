@@ -1,0 +1,128 @@
+@import '@fontsource-variable/inter';
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  body {
+    @apply bg-bg-primary font-sans text-subhead text-label-primary antialiased;
+    color-scheme: light;
+    min-height: 100dvh;
+    min-width: 1024px;
+  }
+  body.public-page {
+    min-width: 0;
+  }
+  :focus-visible {
+    outline: 2px solid var(--tint-text);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--tint-text) 20%, transparent);
+  }
+}
+
+@layer components {
+  /* Glass — only the sticky editor footer and the top bar (design.md §3.5) */
+  .glass {
+    background: var(--glass-fallback);
+    border: 1px solid var(--glass-stroke);
+    box-shadow: var(--shadow-2);
+  }
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .glass {
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      backdrop-filter: blur(20px) saturate(180%);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass {
+      background: var(--glass-fallback);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  .tnum {
+    font-feature-settings: 'tnum';
+    font-variant-numeric: tabular-nums;
+  }
+  /* Console card: white, 1px stroke, radius 14, no shadow (Figma 02 Console) */
+  .card {
+    @apply rounded-md border border-stroke bg-bg-primary;
+  }
+  /* C-05 editor: numbered section cards ("1. Asosiy"), Headline size */
+  .editor-sections {
+    counter-reset: section;
+  }
+  .editor-sections .card > header h2 {
+    @apply text-headline;
+  }
+  .editor-sections .card > header h2::before {
+    counter-increment: section;
+    content: counter(section) '. ';
+  }
+  .skeleton {
+    background: linear-gradient(90deg, var(--fill-tertiary) 25%, var(--fill-secondary) 37%, var(--fill-tertiary) 63%);
+    background-size: 200% 100%;
+    @apply animate-shimmer;
+  }
+  .field-label {
+    @apply mb-1.5 block text-footnote text-label-secondary;
+  }
+  .field-input {
+    @apply min-h-10 w-full rounded-[8px] border border-stroke bg-bg-primary px-3 text-subhead text-label-primary placeholder:text-label-tertiary focus:border-tint-text focus:outline-none;
+  }
+  .field-input:focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tint-text) 20%, transparent);
+  }
+  /* filled search field (lists, top bar) */
+  .search-input {
+    @apply min-h-10 w-full rounded-sm border-0 bg-fill-tertiary pl-9 pr-3 text-subhead text-label-primary placeholder:text-label-secondary focus:outline-none;
+  }
+  select.field-input {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 256 256'%3E%3Cpath fill='none' stroke='%236e6e73' stroke-linecap='round' stroke-linejoin='round' stroke-width='24' d='m208 96-80 80-80-80'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+  .field-input[aria-invalid='true'] {
+    @apply border-status-danger;
+  }
+}
+
+/* Print templates (C-08 / C10): only the sticker is printed */
+@media print {
+  body {
+    min-width: 0;
+    background: #fff;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 150ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 150ms !important;
+  }
+}
