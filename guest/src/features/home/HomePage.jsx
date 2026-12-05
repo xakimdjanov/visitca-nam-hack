@@ -15,6 +15,9 @@ import { LargeTitle, ErrorCard } from '../../components/layout';
 import { HeroCard, NextDestinationCard, SectionHeader, CatalogTile, CatalogRow } from '../../components/cards';
 import { PersonalizeSheet } from '../../components/sheets/PersonalizeSheet';
 import { MODULES } from '../../components/meta';
+import { features } from '../../config/features';
+import { useFestivalLive } from '../../lib/festivalLive';
+import { AlertBanners, useAlerts } from '../../components/festival';
 
 function useRegion() {
   const [region, setRegion] = useState(() => readJson(KEYS.region, null));
@@ -121,6 +124,10 @@ export default function HomePage() {
   const showPersonalize = !getPrefs() && !read(KEYS.personalizeDismissed);
   const subtitle = `${f.date(new Date().toISOString(), { weekday: true })} · ${region?.name || 'Namangan'}`;
   const sortedFestivals = [...(festivals.data?.items || [])].sort((a, b) => Number(b.isLive) - Number(a.isLive));
+  // A2: alerts of the festival happening now (+ region / city-wide), otherwise city-wide only
+  const liveFid = features.festivalZones && festivals.isSuccess ? sortedFestivals.find((x) => x.isLive)?.id || null : null;
+  const connected = useFestivalLive(liveFid);
+  const alerts = useAlerts(liveFid, { connected, enabled: features.festivalZones && festivals.isSuccess });
 
   return (
     <div>
@@ -136,6 +143,7 @@ export default function HomePage() {
       />
 
       <div className="px-screen flex flex-col gap-8">
+        {features.festivalZones && alerts.data?.items?.length > 0 && <AlertBanners alerts={alerts.data.items} className="-mb-4" />}
         <div>
           <button type="button" onClick={() => navigate('/explore?focus=1')} className="flex h-13 w-full items-center gap-3 rounded-full bg-fill-secondary px-4 text-left text-callout text-label-secondary">
             <MagnifyingGlass size={20} aria-hidden /> {t('home.searchPlaceholder')}

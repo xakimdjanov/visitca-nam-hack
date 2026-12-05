@@ -6,6 +6,6 @@ export const features = {
   inquiries: true, // G-14 so‘rov yuborish — POST /inquiries, GET /me/inquiries
   rewards: true, // G-26 mukofotlar — GET /rewards, POST /rewards/:id/reserve
   aiCompanion: false, // G-30 AI Hamroh chat
-  festivalZones: false, // TRD v2: zonalar va bandlik, alerts, parking
+  festivalZones: true, // Festival First: zonalar xaritasi, alerts, parking, murojaatlar (GET /festivals/:id/map, SSE /live)
   sessionReminders: false, // G-09 "Eslatma" (F06)
 };

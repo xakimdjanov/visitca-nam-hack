@@ -130,6 +130,16 @@ export default function CheckpointEntryPage() {
           </p>
         )}
         {!success && <p className="text-subhead text-label-secondary">{t('checkin.duplicateBody')}</p>}
+        {success && data.collectible && (
+          <div className="card flex w-full animate-stamp items-center gap-4 p-4 text-left" role="status">
+            <img src={data.collectible.imageUrl} alt="" className="h-20 w-20 shrink-0 rounded-full bg-module-festival-bg object-cover shadow-e1" />
+            <div className="min-w-0 flex-1">
+              <p className="text-footnote font-semibold text-module-festival">{t('live.flowers.found')}</p>
+              <p className="text-title3">{data.collectible.name}</p>
+              <p className="text-footnote text-label-secondary">{t('live.flowers.foundHint')}</p>
+            </div>
+          </div>
+        )}
         {p && (
           <div className="card flex w-full items-center gap-3 p-4 text-left">
             <ProgressRing value={p.done} total={p.total} size={48} label={t('quest.progressLabel', { done: p.done, total: p.total })} />

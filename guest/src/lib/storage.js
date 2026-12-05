@@ -40,4 +40,5 @@ export const KEYS = {
   visits: 'vn_visits',
   permissions: 'vn_permissions',
   region: 'vn_region',
+  dismissedAlerts: 'vn_dismissed_alerts',
 };

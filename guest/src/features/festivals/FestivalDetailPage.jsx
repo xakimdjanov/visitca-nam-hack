@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { CalendarBlank, MapPin, UsersThree, Flag, MapTrifold, WarningOctagon, X, CaretDown, Sparkle, Car, PersonSimpleWalk, Wheelchair } from '@phosphor-icons/react';
+import { CalendarBlank, MapPin, UsersThree, Flag, MapTrifold, MapPinArea, WarningOctagon, X, CaretDown, Sparkle, Car, PersonSimpleWalk, Wheelchair } from '@phosphor-icons/react';
 import { Button, Pill } from '../../ui';
 import { api } from '../../lib/api';
 import { useFormat, tashkentParts, todayTashkent } from '../../lib/format';
@@ -18,9 +18,28 @@ import { DirectionsSheet } from '../../components/sheets/DirectionsSheet';
 import { LanguageSheet } from '../../components/sheets/LanguageSheet';
 import { PersonalizeSheet } from '../../components/sheets/PersonalizeSheet';
 import { LOCALE_NAMES } from '../../i18n';
+import { features } from '../../config/features';
+import { livePoll, useFestivalLive } from '../../lib/festivalLive';
+import { AlertBanners, ParkingBadge, UpdatedAgo, useAlerts } from '../../components/festival';
+
+/** A4 · live parking lots (GET /parking?festivalId): status chip, capacity, "Yangilandi", "Xaritada". */
+function ParkingRows({ lots, mapHref }) {
+  const { t } = useTranslation();
+  return lots.map((p) => (
+    <li key={p.id} className="flex items-start gap-3 px-4 py-3">
+      <Car size={20} className="mt-0.5 shrink-0 text-label-secondary" aria-hidden />
+      <div className="min-w-0 flex-1">
+        <p className="text-subhead font-medium">{p.name}</p>
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5"><ParkingBadge status={p.status} />{p.capacity != null && <span className="text-footnote text-label-secondary">{t('live.parking.capacity', { count: p.capacity })}</span>}</p>
+        <UpdatedAgo at={p.updatedAt} />
+      </div>
+      {mapHref && p.coords && <Button size="s" variant="tinted" to={`${mapHref}?parking=${p.id}`}>{t('live.parking.onMap')}</Button>}
+    </li>
+  ));
+}
 
 /** G-08 · Transport va parking — rows only for known values; the whole block hides when nothing is known. */
-function Practical({ practical }) {
+function Practical({ practical, lots = [], mapHref }) {
   const { t } = useTranslation();
   const p = practical || {};
   const rows = [];
@@ -33,7 +52,7 @@ function Practical({ practical }) {
     rows.push({ icon: PersonSimpleWalk, label: t('festival.walkFromCenter'), value: [w.minutes != null && t('festival.minutes', { count: w.minutes }), w.meters != null && (w.meters >= 1000 ? `${(w.meters / 1000).toFixed(1)} km` : `${w.meters} m`)].filter(Boolean).join(' · ') });
   }
   if (p.accessibility) rows.push({ icon: Wheelchair, label: t('festival.accessibility'), value: p.accessibility });
-  if (!rows.length) return null;
+  if (!rows.length && !lots.length) return null;
   return (
     <section aria-labelledby="practical-title">
       <h2 id="practical-title" className="mb-2 text-title3">{t('festival.practical')}</h2>
@@ -44,6 +63,7 @@ function Practical({ practical }) {
             <div className="min-w-0"><p className="text-footnote text-label-secondary">{r.label}</p><p className="text-subhead">{r.value}</p></div>
           </li>
         ))}
+        <ParkingRows lots={lots} mapHref={mapHref} />
       </ul>
     </section>
   );
@@ -124,6 +144,16 @@ export default function FestivalDetailPage() {
   const [directions, setDirections] = useState(false);
   const { add, pendingId } = useAddToPlan();
   const { data, isLoading, error, refetch } = useQuery({ queryKey: ['festival', id], queryFn: () => api.get(`/festivals/${id}`) });
+  // Festival First (flag): live alerts + parking while the festival is not over
+  const liveFid = features.festivalZones && data && !['finished', 'cancelled'].includes(data.phase) ? data.id : null;
+  const connected = useFestivalLive(liveFid);
+  const alerts = useAlerts(liveFid, { connected, enabled: Boolean(liveFid) });
+  const lots = useQuery({
+    queryKey: ['parking', liveFid],
+    queryFn: () => api.get('/parking', { festivalId: liveFid }),
+    enabled: Boolean(liveFid),
+    refetchInterval: livePoll(connected),
+  });
 
   if (isLoading) return <DetailSkeleton />;
   if (error) return <PageError error={error} onRetry={refetch} />;
@@ -147,6 +177,7 @@ export default function FestivalDetailPage() {
 
       <div className="px-screen flex flex-col gap-6 pt-5">
         <FallbackNote show={data.localeFallback} />
+        {liveFid && <AlertBanners alerts={alerts.data?.items} />}
         {cancelled && (
           <div role="alert" className="flex gap-3 rounded-md bg-status-danger-bg p-4 text-status-danger">
             <WarningOctagon size={24} weight="fill" className="shrink-0" aria-hidden />
@@ -162,6 +193,7 @@ export default function FestivalDetailPage() {
           <p className="flex items-start gap-2 text-subhead"><CalendarBlank size={18} className="mt-0.5 shrink-0 text-label-secondary" aria-hidden />
             <span>{f.dateRange(fest.startAt, fest.endAt)} · <span className="tnum">{f.time(fest.startAt)}–{f.time(fest.endAt)}</span> <TashkentTimeHint /></span>
           </p>
+          {fest.datesAreEstimate && <p className="rounded-md bg-status-warning-bg p-3 text-footnote text-status-warning">{t('festival.datesEstimateNote')}</p>}
           {fest.venue && (
             <Link to={`/places/${fest.venue.slug}`} className="flex items-start gap-2 text-subhead"><MapPin size={18} className="mt-0.5 shrink-0 text-label-secondary" aria-hidden />{fest.venue.title}{fest.region ? `, ${fest.region.name}` : ''}</Link>
           )}
@@ -174,7 +206,12 @@ export default function FestivalDetailPage() {
         ) : (
           <div className="flex flex-col gap-2">
             {after?.quest && <Button block size="l" icon={Flag} to={`/quests/${after.quest.id}`}>{t('festival.startQuest')}</Button>}
-            <Button block size="l" variant={after?.quest ? 'tinted' : 'filled'} icon={MapTrifold} onClick={() => setDirections(true)}>{t('festival.directions')}</Button>
+            {liveFid ? (
+              <div className="flex gap-2">
+                <Button size="l" className="flex-1" variant={after?.quest ? 'tinted' : 'filled'} icon={MapPinArea} to={`/festivals/${id}/map`}>{t('live.map.open')}</Button>
+                <Button size="l" className="flex-1" variant="tinted" icon={MapTrifold} onClick={() => setDirections(true)}>{t('festival.directions')}</Button>
+              </div>
+            ) : <Button block size="l" variant={after?.quest ? 'tinted' : 'filled'} icon={MapTrifold} onClick={() => setDirections(true)}>{t('festival.directions')}</Button>}
           </div>
         )}
 
@@ -198,7 +235,7 @@ export default function FestivalDetailPage() {
           </section>
         )}
 
-        <Practical practical={fest.practical} />
+        <Practical practical={fest.practical} lots={liveFid ? lots.data?.items || [] : []} mapHref={liveFid ? `/festivals/${id}/map` : null} />
 
         {afterCards.length > 0 && (
           <section aria-labelledby="after-title">

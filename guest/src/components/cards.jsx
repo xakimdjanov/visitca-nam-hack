@@ -60,6 +60,7 @@ export function CatalogRow({ item, className }) {
         <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-footnote text-label-secondary">
           {item.type === 'festival' ? <EventPill festival={item} /> : item.type === 'place' ? <OpenPill hours={item.hours} /> : null}
           {item.type === 'festival' && <span>{f.dateRange(item.startAt, item.endAt)}</span>}
+          {item.type === 'festival' && item.datesAreEstimate && <Pill tone="warning">{t('festival.datesEstimate')}</Pill>}
           {item.type === 'nature' && item.season?.inSeasonNow === false && <Pill tone="warning">{t('nature.outOfSeason')}</Pill>}
           {(item.type === 'experience' || item.type === 'nature') && <DurationText duration={item.duration} />}
           <PriceText price={item.price} />
@@ -98,7 +99,7 @@ export function HeroCard({ item, className }) {
         <div className="absolute inset-x-0 bottom-0 p-4 text-white">
           <h3 className="line-clamp-2 text-title2">{item.title}</h3>
           <p className="mt-1 truncate text-subhead text-white/85">
-            {item.type === 'festival' ? [f.dateRange(item.startAt, item.endAt), item.venue?.title].filter(Boolean).join(' · ') : item.summary}
+            {item.type === 'festival' ? [f.dateRange(item.startAt, item.endAt), item.datesAreEstimate ? t('festival.datesEstimate') : null, item.venue?.title].filter(Boolean).join(' · ') : item.summary}
           </p>
         </div>
       </CoverArt>

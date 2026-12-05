@@ -22,6 +22,7 @@ const Explore = lazy(() => import('./features/explore/ExplorePage'));
 const Festivals = lazy(() => import('./features/festivals/FestivalsPage'));
 const FestivalDetail = lazy(() => import('./features/festivals/FestivalDetailPage'));
 const FestivalProgram = lazy(() => import('./features/festivals/FestivalProgramPage'));
+const FestivalMap = lazy(() => import('./features/festivals/FestivalMapPage'));
 const PlaceDetail = lazy(() => import('./features/places/PlaceDetailPage'));
 const Next = lazy(() => import('./features/next/NextPage'));
 const Experiences = lazy(() => import('./features/experiences/ExperiencesPage'));
@@ -41,6 +42,7 @@ const Planner = lazy(() => import('./features/plan/PlannerPage'));
 const Profile = lazy(() => import('./features/profile/ProfilePage'));
 const Favorites = lazy(() => import('./features/profile/FavoritesPage'));
 const MyInquiries = lazy(() => import('./features/profile/MyInquiriesPage'));
+const MyIncidents = lazy(() => import('./features/profile/MyIncidentsPage'));
 const NotFound = lazy(() => import('./features/system/NotFoundPage'));
 
 function SkipLink() {
@@ -53,6 +55,16 @@ function PageFallback() {
 }
 
 /** Direct open without onboarding -> OB-01. QR/deep links never see the slides (QR-first). */
+/** Old /explore links -> the "Xarita" tab (list view unless the link asked for the map). */
+function ExploreRedirect() {
+  const { search } = useLocation();
+  const p = new URLSearchParams(search);
+  if (p.get('view') === 'map') p.delete('view');
+  else p.set('view', 'list');
+  const qs = p.toString();
+  return <Navigate to={`/map${qs ? `?${qs}` : ''}`} replace />;
+}
+
 function HomeGate() {
   if (!read(KEYS.onboardingDone)) return <Navigate to="/onboarding" replace />;
   return <Home />;
@@ -130,11 +142,13 @@ export default function App() {
               <Route path="/onboarding/*" element={<Onboarding />} />
               <Route element={<AppLayout />}>
                 <Route index element={<HomeGate />} />
-                <Route path="explore" element={<Explore />} />
+                <Route path="map" element={<Explore />} />
+                <Route path="explore" element={<ExploreRedirect />} />
                 <Route path="festivals" element={<Festivals />} />
                 <Route path="calendar" element={<Navigate to="/festivals?view=calendar" replace />} />
                 <Route path="festivals/:id" element={<FestivalDetail />} />
                 <Route path="festivals/:id/program" element={<FestivalProgram />} />
+                {features.festivalZones && <Route path="festivals/:id/map" element={<FestivalMap />} />}
                 <Route path="places/:slug" element={<PlaceDetail />} />
                 <Route path="next" element={<Next />} />
                 <Route path="experiences" element={<Experiences />} />
@@ -154,6 +168,7 @@ export default function App() {
                 <Route path="profile" element={<Profile />} />
                 <Route path="favorites" element={<Favorites />} />
                 {features.inquiries && <Route path="inquiries" element={<MyInquiries />} />}
+                {features.festivalZones && <Route path="my-reports" element={<MyIncidents />} />}
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>

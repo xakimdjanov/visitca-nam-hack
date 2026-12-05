@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useQueries } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import {
-  Confetti, MapPin, Flag, Leaf, Seal, Info, CloudArrowUp, CalendarBlank, ShieldCheck, ShareNetwork, CaretRight,
+  Confetti, MapPin, Flag, Leaf, Seal, Info, CloudArrowUp, CalendarBlank, ShieldCheck, ShareNetwork, CaretRight, Flower,
 } from '@phosphor-icons/react';
 import { Button, IconButton, Segmented, Sheet, Skeleton } from '../../ui';
 import { useFormat } from '../../lib/format';
-import { useMe, usePassport, useQuests } from '../../lib/queries';
+import { useMe, usePassport, useQuests, qk } from '../../lib/queries';
+import { api } from '../../lib/api';
 import { LargeTitle, ErrorCard } from '../../components/layout';
 import { hrefOf } from '../../components/meta';
 import { SavePassportSheet } from '../../components/sheets/SavePassportSheet';
@@ -76,6 +78,45 @@ function Collection({ c, onOpen }) {
           <div key={`l${i}`} className="flex flex-col items-center gap-1.5 text-center">
             <StampSeal collection={c.key} />
             <span className="text-caption1 text-label-tertiary">{t('passport.locked')}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * A6 · Gullarim — digital flowers from GET /me/passport -> flowers[]. Missing ones are gray silhouettes, counted
+ * from the checkpoints of the quest the collected flowers belong to (started quests only; nothing is guessed).
+ */
+function Flowers({ flowers }) {
+  const { t } = useTranslation();
+  const f = useFormat();
+  const { data: quests } = useQuests();
+  const started = (quests?.items || []).filter((q) => q.progress?.status);
+  const details = useQueries({ queries: started.map((q) => ({ queryKey: qk.quest(q.id), queryFn: () => api.get(`/quests/${q.id}`) })) });
+  const ids = useMemo(() => new Set(flowers.map((x) => x.checkpointId)), [flowers]);
+  const quest = details.map((d) => d.data).find((d) => d?.checkpoints?.some((c) => ids.has(c.id)));
+  const missing = quest ? Math.max(0, quest.checkpoints.length - quest.checkpoints.filter((c) => ids.has(c.id)).length) : 0;
+  const total = flowers.length + missing;
+  return (
+    <section aria-labelledby="flowers-title" className="flex flex-col gap-2">
+      <div className="flex items-baseline justify-between">
+        <h2 id="flowers-title" className="text-title3">{t('live.flowers.title')}</h2>
+        <span className="tnum text-footnote text-label-secondary">{quest ? `${flowers.length} / ${total}` : flowers.length}</span>
+      </div>
+      <div className="card grid grid-cols-3 gap-x-2 gap-y-4 p-4">
+        {flowers.map((x) => (
+          <figure key={x.checkpointId} className="flex flex-col items-center gap-1.5 text-center">
+            <img src={x.imageUrl} alt="" loading="lazy" className="h-[72px] w-[72px] rounded-full bg-module-festival-bg object-cover" />
+            <figcaption className="line-clamp-2 text-caption1 font-medium">{x.name}</figcaption>
+            <span className="text-caption2 text-label-tertiary">{f.date(x.collectedAt, { short: true })}</span>
+          </figure>
+        ))}
+        {Array.from({ length: Math.min(missing, 12) }, (_, i) => (
+          <div key={`m${i}`} className="flex flex-col items-center gap-1.5 text-center">
+            <span className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-fill-tertiary text-label-tertiary"><Flower size={36} weight="fill" aria-hidden /></span>
+            <span className="text-caption1 text-label-tertiary">{t('live.flowers.missing')}</span>
           </div>
         ))}
       </div>
@@ -200,6 +241,7 @@ export default function PassportPage() {
             {tab === 'stamps' && (
               <>
                 {data.stampsCount === 0 && <p className="text-footnote text-label-secondary">{t('passport.emptyBody')}</p>}
+                {data.flowers?.length > 0 && <Flowers flowers={data.flowers} />}
                 {collections.map((c) => <Collection key={c.key} c={c} onOpen={setOpen} />)}
                 {data.nextVisit?.item && <NextVisitCard next={data.nextVisit} />}
               </>
