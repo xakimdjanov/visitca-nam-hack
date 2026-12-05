@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { QrCode, UserCircle, MapPin, CaretDown, Sparkle, X, Confetti, Flag, Compass, Mountains, ArrowRight, MagnifyingGlass } from '@phosphor-icons/react';
+import { QrCode, MapPin, CaretDown, Sparkle, X, Confetti, Flag, Compass, Mountains, ArrowRight, MagnifyingGlass } from '@phosphor-icons/react';
 import { Button, IconButton, ProgressRing, Skeleton, ListGroup, ListRow, Sheet } from '../../ui';
 import { api } from '../../lib/api';
 import { useActiveQuest, useItinerary, useQuest, useRegions } from '../../lib/queries';
@@ -134,12 +134,7 @@ export default function HomePage() {
       <LargeTitle
         title={t('tabs.today')}
         subtitle={subtitle.charAt(0).toUpperCase() + subtitle.slice(1)}
-        actions={(
-          <>
-            <IconButton icon={QrCode} label={t('scan.title')} to="/scan" />
-            <IconButton icon={UserCircle} label={t('profile.title')} to="/profile" variant="plain" size={30} />
-          </>
-        )}
+        actions={<IconButton icon={QrCode} label={t('scan.title')} to="/scan" />}
       />
 
       <div className="px-screen flex flex-col gap-8">

@@ -179,7 +179,7 @@ export default function MapScreen({
   useEffect(() => () => clearTimeout(timer.current), []);
 
   return (
-    <div className={cn('fixed inset-0 mx-auto max-w-[430px] bg-bg-secondary', docked ? 'z-30' : 'z-[45]')} role="region" aria-label={t('explore.map')}>
+    <div className={cn('fixed inset-0 mx-auto max-w-[430px] bg-bg-secondary', docked ? 'z-30 [&_.leaflet-bottom.leaflet-right]:!bottom-auto [&_.leaflet-bottom.leaflet-right]:top-[calc(env(safe-area-inset-top)+124px)]' : 'z-[45]')} role="region" aria-label={t('explore.map')}>
       <Suspense fallback={<div className="flex h-full items-center justify-center"><Spinner /></div>}>
         <MapView items={list} selectedId={selected?.id} onSelect={onMarker} user={near} focus={focus} fit={!near} padding={{ top: docked ? 120 : 72, bottom: CAROUSEL_H + 24 + bottomGap }} />
       </Suspense>
