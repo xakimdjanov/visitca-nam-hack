@@ -24,6 +24,7 @@ const FestivalDetail = lazy(() => import('./features/festivals/FestivalDetailPag
 const FestivalProgram = lazy(() => import('./features/festivals/FestivalProgramPage'));
 const FestivalMap = lazy(() => import('./features/festivals/FestivalMapPage'));
 const PlaceDetail = lazy(() => import('./features/places/PlaceDetailPage'));
+const Contacts = lazy(() => import('./features/profile/ContactsPage'));
 const Next = lazy(() => import('./features/next/NextPage'));
 const Experiences = lazy(() => import('./features/experiences/ExperiencesPage'));
 const ExperienceDetail = lazy(() => import('./features/experiences/ExperienceDetailPage'));
@@ -166,6 +167,7 @@ export default function App() {
                 <Route path="plan" element={<Plan />} />
                 <Route path="plan/new" element={<Planner />} />
                 <Route path="profile" element={<Profile />} />
+                <Route path="contacts" element={<Contacts />} />
                 <Route path="favorites" element={<Favorites />} />
                 {features.inquiries && <Route path="inquiries" element={<MyInquiries />} />}
                 {features.festivalZones && <Route path="my-reports" element={<MyIncidents />} />}

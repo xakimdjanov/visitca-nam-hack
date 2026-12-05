@@ -26,6 +26,7 @@ export default {
     searchIn: '“{{q}}” in {{section}}', searchPlaceholder: 'Section name or search term', sidebar: 'Sidebar', skip: 'Skip to main content',
   },
   nav: {
+    contacts: 'Useful numbers',
     control: 'Control centre', incidents: 'Reports', alerts: 'Alerts', parking: 'Parking', partnerKpis: 'My metrics', redeem: 'Redeem a code',
     reports: 'Reports', inquiries: 'Inquiries', complaints: 'Complaints', partners: 'Partners', bonuses: 'Bonuses', staff: 'Users', settings: 'Settings', home: 'Overview', analytics: 'Analytics', moderation: 'Moderation', locations: 'Locations', festivals: 'Festivals', quests: 'Quests',
     experiences: 'Experiences', nature: 'Nature', qr: 'QR points', applications: 'Applications', audit: 'Audit log', profile: 'Profile',
@@ -172,6 +173,7 @@ export default {
     nature: { new: 'New nature trip', empty: 'No nature trips yet', one: 'Nature' },
   },
   category: {
+    accommodation: 'Accommodation',
     history: 'History', religion: 'Pilgrimage', park: 'Gardens & parks', market: 'Bazaar', craft: 'Crafts', museum: 'Museum',
     gastronomy: 'Gastronomy', nature: 'Nature', leisure: 'Leisure',
   },
@@ -198,7 +200,9 @@ export default {
     priceUnknown: 'Price unknown', hoursUnknown: 'Opening hours unknown', free: 'Free', money: '{{value}} UZS', unverified: 'Not verified',
     verifiedShort: 'Verified · {{date}}', ...plural('daysAgo', '{{count}} day ago', '{{count}} days ago'), noSource: 'No source', verifiedOn: 'Verified: {{date}}', source: 'Source: {{name}}',
   },
+  contacts: { subtitle: '“Useful numbers” in the guest app: tourism office, emergency numbers, taxis, tour operators.', add: 'Add a number', category: 'Group', name: 'Name', phone: 'Phone', url: 'Link', active: 'Active', saved: 'Saved', removeTitle: 'Delete the number', cat: { tourism_office: 'Tourism office', emergency: 'Emergency numbers', taxi: 'Taxis', tour_operator: 'Tour operators', other: 'Other' } },
   editor: {
+    phone: 'Phone',
     practical: 'Transport & parking', parkingText: 'Parking info', parkingCapacity: 'Parking capacity (spaces)', datesEstimate: 'Approximate dates (not officially announced)', isEstimate: 'Estimate (≈)', walkFromCenterMin: 'Walk from centre (min)', walkFromCenterM: 'Distance from centre (m)', accessibilityNote: 'Accessibility',
     rejectedTitle: 'Rejected · {{name}} · {{date}}', language: 'Content language', langMissing: 'translation missing', uzRequired: 'Uzbek text is required; Russian and English are optional.',
     basics: 'Basics', texts: 'Texts', region: 'District', category: 'Category', theme: 'Theme', slug: 'URL name (slug)',

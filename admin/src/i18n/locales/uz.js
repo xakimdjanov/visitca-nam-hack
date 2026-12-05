@@ -24,6 +24,7 @@ export default {
     searchIn: '“{{q}}” — {{section}} bo‘limida', searchPlaceholder: 'Bo‘lim nomi yoki qidiruv so‘zi', sidebar: 'Yon panel', skip: 'Asosiy kontentga o‘tish',
   },
   nav: {
+    contacts: 'Foydali raqamlar',
     control: 'Boshqaruv markazi', incidents: 'Murojaatlar', alerts: 'Alertlar', parking: 'Parking', partnerKpis: 'Mening ko‘rsatkichlarim', redeem: 'Kodni qabul qilish',
     reports: 'Hisobotlar', inquiries: 'So‘rovlar', complaints: 'Shikoyatlar', partners: 'Hamkorlar', bonuses: 'Bonuslar', staff: 'Foydalanuvchilar', settings: 'Sozlamalar', home: 'Overview', analytics: 'Analitika', moderation: 'Moderatsiya', locations: 'Lokatsiyalar', festivals: 'Festivallar', quests: 'Questlar',
     experiences: 'Tajribalar', nature: 'Tabiat', qr: 'QR nuqtalar', applications: 'Arizalar', audit: 'Audit jurnali', profile: 'Profil',
@@ -166,6 +167,7 @@ export default {
     nature: { new: 'Yangi tabiat sayohati', empty: 'Hali tabiat sayohati qo‘shilmagan', one: 'Tabiat' },
   },
   category: {
+    accommodation: 'Mehmonxona',
     history: 'Tarix', religion: 'Ziyorat', park: 'Bog‘ va park', market: 'Bozor', craft: 'Hunarmandchilik', museum: 'Muzey',
     gastronomy: 'Gastronomiya', nature: 'Tabiat', leisure: 'Dam olish',
   },
@@ -192,7 +194,9 @@ export default {
     priceUnknown: 'Narx noma’lum', hoursUnknown: 'Ish vaqti noma’lum', free: 'Bepul', money: '{{value}} so‘m', unverified: 'Tekshirilmagan',
     verifiedOn: 'Tekshirilgan: {{date}}', source: 'Manba: {{name}}', verifiedShort: 'Tekshirilgan · {{date}}', daysAgo: '{{count}} kun oldin', noSource: 'Manba yo‘q',
   },
+  contacts: { subtitle: 'Mehmonlar ilovasidagi “Foydali raqamlar”: turizm boshqarmasi, favqulodda raqamlar, taksi, tur operatorlar.', add: 'Raqam qo‘shish', category: 'Guruh', name: 'Nomi', phone: 'Telefon', url: 'Havola', active: 'Faol', saved: 'Saqlandi', removeTitle: 'Raqamni o‘chirish', cat: { tourism_office: 'Turizm boshqarmasi', emergency: 'Favqulodda raqamlar', taxi: 'Taksilar', tour_operator: 'Tur operatorlar', other: 'Boshqa' } },
   editor: {
+    phone: 'Telefon',
     practical: 'Transport va parking', parkingText: 'Parking haqida', parkingCapacity: 'Parking sig‘imi (joy)', datesEstimate: 'Sanalar taxminiy (rasmiy e’lon qilinmagan)', isEstimate: 'Taxminiy (≈)', walkFromCenterMin: 'Markazdan piyoda (daqiqa)', walkFromCenterM: 'Markazdan masofa (m)', accessibilityNote: 'Imkoniyati cheklanganlar uchun',
     rejectedTitle: 'Rad etilgan · {{name}} · {{date}}', language: 'Kontent tili', langMissing: 'tarjima yo‘q', uzRequired: 'O‘zbekcha matn majburiy, ruscha va inglizcha — ixtiyoriy.',
     basics: 'Asosiy ma’lumot', texts: 'Matnlar', region: 'Hudud', category: 'Kategoriya', theme: 'Mavzu', slug: 'URL nomi (slug)',

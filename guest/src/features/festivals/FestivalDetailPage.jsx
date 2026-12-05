@@ -162,7 +162,8 @@ export default function FestivalDetailPage() {
   const archived = fest.phase === 'finished';
   const cancelled = fest.phase === 'cancelled';
   const after = fest.afterFestival;
-  const afterCards = after ? [after.quest, after.food, after.experience, after.tomorrowNature].filter(Boolean) : [];
+  // F05: order and title come from the API ("programme_over" in the evening of a live festival: dinner first)
+  const afterCards = after ? (after.order || ['quest', 'food', 'experience', 'tomorrowNature']).map((k) => after[k]).filter(Boolean) : [];
   const nowSessions = fest.sessions?.now || [];
   const upcoming = fest.sessions?.upcoming || [];
 
@@ -239,7 +240,7 @@ export default function FestivalDetailPage() {
 
         {afterCards.length > 0 && (
           <section aria-labelledby="after-title">
-            <SectionHeader id="after-title" title={t('festival.after')} to="/next" linkLabel={t('common.all')} />
+            <SectionHeader id="after-title" title={after.title || t('festival.after')} to="/next" linkLabel={t('common.all')} />
             <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto px-4 md:-mx-5 md:px-5">
               {afterCards.map((item) => <NextDestinationCard key={`${item.type}-${item.id}`} item={item} className={afterCards.length > 1 ? 'w-[85%] shrink-0 snap-start' : 'w-full'} onAddToPlan={(i) => add(i, i === after.tomorrowNature ? { date: after.tomorrowNature.date } : undefined)} adding={pendingId === item.id} />)}
             </div>

@@ -29,6 +29,7 @@ export default {
     searchIn: '«{{q}}» в разделе «{{section}}»', searchPlaceholder: 'Название раздела или запрос', sidebar: 'Боковая панель', skip: 'Перейти к содержимому',
   },
   nav: {
+    contacts: 'Полезные номера',
     control: 'Центр управления', incidents: 'Обращения', alerts: 'Оповещения', parking: 'Парковки', partnerKpis: 'Мои показатели', redeem: 'Принять код',
     reports: 'Отчёты', inquiries: 'Запросы', complaints: 'Жалобы', partners: 'Партнёры', bonuses: 'Бонусы', staff: 'Пользователи', settings: 'Настройки', home: 'Обзор', analytics: 'Аналитика', moderation: 'Модерация', locations: 'Локации', festivals: 'Фестивали', quests: 'Квесты',
     experiences: 'Впечатления', nature: 'Природа', qr: 'QR-точки', applications: 'Заявки', audit: 'Журнал аудита', profile: 'Профиль',
@@ -175,6 +176,7 @@ export default {
     nature: { new: 'Новая поездка на природу', empty: 'Поездок на природу пока нет', one: 'Природа' },
   },
   category: {
+    accommodation: 'Гостиницы',
     history: 'История', religion: 'Паломничество', park: 'Сады и парки', market: 'Базар', craft: 'Ремёсла', museum: 'Музей',
     gastronomy: 'Гастрономия', nature: 'Природа', leisure: 'Отдых',
   },
@@ -201,7 +203,9 @@ export default {
     priceUnknown: 'Цена неизвестна', hoursUnknown: 'Часы работы неизвестны', free: 'Бесплатно', money: '{{value}} сум', unverified: 'Не проверено',
     verifiedShort: 'Проверено · {{date}}', ...plural('daysAgo', n('{{count}} день назад', '{{count}} дня назад', '{{count}} дней назад')), noSource: 'Нет источника', verifiedOn: 'Проверено: {{date}}', source: 'Источник: {{name}}',
   },
+  contacts: { subtitle: '«Полезные номера» в приложении гостя: управление туризма, экстренные службы, такси, туроператоры.', add: 'Добавить номер', category: 'Группа', name: 'Название', phone: 'Телефон', url: 'Ссылка', active: 'Активен', saved: 'Сохранено', removeTitle: 'Удалить номер', cat: { tourism_office: 'Управление туризма', emergency: 'Экстренные службы', taxi: 'Такси', tour_operator: 'Туроператоры', other: 'Другое' } },
   editor: {
+    phone: 'Телефон',
     practical: 'Транспорт и парковка', parkingText: 'О парковке', parkingCapacity: 'Вместимость парковки (мест)', datesEstimate: 'Даты ориентировочные (официально не объявлены)', isEstimate: 'Оценка (≈)', walkFromCenterMin: 'Пешком от центра (мин)', walkFromCenterM: 'Расстояние от центра (м)', accessibilityNote: 'Доступная среда',
     rejectedTitle: 'Отклонено · {{name}} · {{date}}', language: 'Язык контента', langMissing: 'нет перевода', uzRequired: 'Узбекский текст обязателен, русский и английский — по желанию.',
     basics: 'Основное', texts: 'Тексты', region: 'Район', category: 'Категория', theme: 'Тема', slug: 'URL-имя (slug)',

@@ -3,7 +3,7 @@ import { Link, useLocation, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
-  MapTrifold, Flag, CaretRight, CaretDown, MapPin, Bus, Clock, Coins, Wheelchair, CalendarPlus,
+  MapTrifold, Flag, CaretRight, CaretDown, MapPin, Bus, Clock, Coins, Wheelchair, CalendarPlus, Phone,
 } from '@phosphor-icons/react';
 import { Button, TrustBadge, useToast } from '../../ui';
 import { api } from '../../lib/api';
@@ -52,6 +52,11 @@ function PracticalInfo({ place }) {
         <InfoRow icon={MapPin} label={t('place.address')} muted={!place.address} action={place.address && navigator.clipboard && <button type="button" onClick={copy} className="min-h-11 px-1 text-subhead font-semibold text-tint-text">{t('place.copy')}</button>}>
           {place.address || t('place.addressUnknown')}
         </InfoRow>
+        {place.phone && (
+          <InfoRow icon={Phone} label={t('place.phone')} action={<a href={`tel:${place.phone.replace(/[^\d+]/g, '')}`} className="flex min-h-11 items-center px-1 text-subhead font-semibold text-tint-text">{t('place.call')}</a>}>
+            <a href={`tel:${place.phone.replace(/[^\d+]/g, '')}`} className="tnum">{place.phone}</a>
+          </InfoRow>
+        )}
         <InfoRow icon={Bus} label={t('place.transport')} muted={!transport}>{transport || t('place.transportUnknown')}</InfoRow>
         <InfoRow
           icon={Clock}

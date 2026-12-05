@@ -76,6 +76,7 @@ export function toForm(resource, e) {
         category: e?.category || '',
         address: fromI18n(e?.address),
         transport: fromI18n(e?.transport),
+        phone: e?.phone || '',
         hoursStatus: e?.hoursStatus || 'unknown',
         hours: WEEK.map((d) => {
           const h = e?.hours?.find((x) => x.weekday === d);
@@ -191,6 +192,7 @@ export function toPayload(resource, v, { isNew, canPublish, scopeId, sessionsDir
         category: v.category,
         address: i(v.address),
         transport: i(v.transport),
+        phone: v.phone?.trim() || null,
         hoursStatus: v.hoursStatus,
         hours: v.hoursStatus === 'known'
           ? v.hours.map((h) => ({ weekday: h.weekday, isClosed: h.isClosed, openTime: h.isClosed ? null : h.openTime, closeTime: h.isClosed ? null : h.closeTime, ...(note && { seasonalNote: note }) }))
@@ -522,6 +524,7 @@ export function ResourceForm({ resource, lang, entity, festivals }) {
             <>
               <I18nField name="address" label={t('editor.address')} lang={lang} />
               <I18nField name="transport" label={t('editor.transport')} lang={lang} />
+              <Input label={t('editor.phone')} placeholder="+998 90 123 45 67" {...register('phone')} />
             </>
           )}
           />

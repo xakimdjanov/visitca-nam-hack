@@ -2,7 +2,7 @@ import { MapPin, Confetti, Flag, Compass, Mountains } from '@phosphor-icons/reac
 
 /** Enums mirror backend config/constants.js. */
 export const ENUMS = {
-  locationCategories: ['history', 'religion', 'park', 'market', 'craft', 'museum', 'gastronomy', 'nature', 'leisure'],
+  locationCategories: ['history', 'religion', 'park', 'market', 'craft', 'museum', 'gastronomy', 'accommodation', 'nature', 'leisure'],
   experienceCategories: ['gastronomy', 'craft', 'culture', 'family', 'photo', 'city_walk'],
   natureCategories: ['mountain', 'picnic', 'eco', 'agro', 'family', 'trekking'],
   festivalCategories: ['flowers', 'food', 'music', 'craft', 'culture', 'sport', 'other'],

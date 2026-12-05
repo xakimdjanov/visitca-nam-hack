@@ -12,6 +12,7 @@ export default {
     experience: 'Tajriba', experiences: 'Tajribalar', nature: 'Tabiat', natures: 'Tabiat sayohatlari',
   },
   cat: {
+    accommodation: 'Mehmonxona',
     history: 'Tarix', religion: 'Ziyoratgoh', museum: 'Muzey', park: 'Bog‘', market: 'Bozor', craft: 'Hunarmandchilik',
     gastronomy: 'Gastronomiya', nature: 'Tabiat', leisure: 'Dam olish', culture: 'Madaniyat', family: 'Oilaviy', photo: 'Foto',
     city_walk: 'Shahar sayri', mountain: 'Tog‘', picnic: 'Piknik', eco: 'Eko-sayohat', agro: 'Agro-sayohat', trekking: 'Trekking',
@@ -118,6 +119,7 @@ export default {
     },
   },
   place: {
+    phone: 'Telefon', call: 'Qo‘ng‘iroq',
     price: 'Narx', hoursShort: 'Hozir', duration: 'Davomiyligi', hours: 'Ish vaqti', photos: 'Suratlar',
     questsHere: 'Bu yerdan o‘tadigan questlar', wheelchairYes: 'Aravacha bilan kirish mumkin', wheelchairNo: 'Aravacha uchun moslashtirilmagan',
     accessibilityUnknown: 'Aravacha uchun qulaylik — ma’lumot yo‘q',
@@ -232,6 +234,7 @@ export default {
     titleLabel: 'Reja nomi', startDate: 'Boshlanish sanasi', archive: 'Rejani yopish', stopsCount_one: '{{count}} ta joy',
     stopsCount_other: '{{count}} ta joy', themes: { city: 'Shahar', nature: 'Tabiat' },
   },
+  contacts: { title: 'Foydali raqamlar', empty: 'Raqamlar hali qo‘shilmagan', open: 'Ochish', source: 'Manba: Namangan viloyati turizm boshqarmasi ma’lumotnomasi.' },
   planner: {
     mode: 'Reja turi', manualTab: 'Qo‘lda',
     ai: { retry: 'Qayta urinish', showReady: 'Tayyor rejani ko‘rish', tab: 'AI bilan', greeting: 'Salom! Men sizga Namangan bo‘yicha shaxsiy reja tuzib beraman. Avval 1–2 ta savol beraman, keyin ilovadagi tasdiqlangan joylardan reja tuzaman.', thinking: 'O‘ylayapman…', starter1: '2 kunga oilam bilan keldim', starter2: '1 kunlik tarix va hunarmandchilik', justPlan: 'Shunchaki reja tuz', inputLabel: 'Xabar', placeholder: 'Masalan: 2 kunga, tabiat va oshxona, 3 kishi', send: 'Yuborish', restart: 'Yangi suhbat', useManual: 'Qo‘lda reja tuzish', note: 'Reja faqat ilovadagi joylardan tuziladi. Vaqt va narxlar taxminiy, AI xato qilishi mumkin.' },

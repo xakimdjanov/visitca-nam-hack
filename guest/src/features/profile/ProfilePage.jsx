@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { Translate, Moon, Sparkle, ChatCircleText, SignOut, GoogleLogo, ShieldCheck, Info, UserCircle, Heart, PaperPlaneTilt, CaretRight, Lifebuoy, CalendarCheck } from '@phosphor-icons/react';
+import { Translate, Moon, Sparkle, ChatCircleText, SignOut, GoogleLogo, ShieldCheck, Info, UserCircle, Heart, PaperPlaneTilt, CaretRight, Lifebuoy, CalendarCheck, AddressBook } from '@phosphor-icons/react';
 import { Button, ListGroup, ListRow, Segmented, Sheet, useToast } from '../../ui';
 import { useMe, usePassport } from '../../lib/queries';
 import { signOut } from '../../lib/auth';
@@ -66,6 +66,7 @@ export default function ProfilePage() {
         <ListGroup header={t('profile.mine')}>
           <ListRow as={Link} to="/plan" icon={CalendarCheck} iconBg="bg-tint-fill" title={t('tabs.plan')} right={<CaretRight size={14} className="text-label-tertiary" aria-hidden />} />
           <ListRow as={Link} to="/favorites" icon={Heart} iconBg="bg-status-danger" title={t('favorites.title')} right={<CaretRight size={14} className="text-label-tertiary" aria-hidden />} />
+          <ListRow as={Link} to="/contacts" icon={AddressBook} iconBg="bg-status-info" title={t('contacts.title')} right={<CaretRight size={14} className="text-label-tertiary" aria-hidden />} />
           {features.inquiries && <ListRow as={Link} to="/inquiries" icon={PaperPlaneTilt} iconBg="bg-module-experience" title={t('inquiry.mine')} right={<CaretRight size={14} className="text-label-tertiary" aria-hidden />} />}
           {features.festivalZones && <ListRow as={Link} to="/my-reports" icon={Lifebuoy} iconBg="bg-status-warning" title={t('live.incident.mine')} right={<CaretRight size={14} className="text-label-tertiary" aria-hidden />} />}
         </ListGroup>

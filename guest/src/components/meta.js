@@ -56,7 +56,7 @@ export function hrefOf(item) {
   }
 }
 
-export const PLACE_CATEGORIES = ['history', 'religion', 'museum', 'park', 'market', 'craft', 'gastronomy', 'nature', 'leisure'];
+export const PLACE_CATEGORIES = ['history', 'religion', 'museum', 'park', 'market', 'craft', 'gastronomy', 'accommodation', 'nature', 'leisure'];
 export const EXPERIENCE_CATEGORIES = ['gastronomy', 'craft', 'culture', 'family', 'photo', 'city_walk'];
 export const NATURE_CATEGORIES = ['mountain', 'picnic', 'eco', 'agro', 'family', 'trekking'];
 export const FESTIVAL_CATEGORIES = ['flowers', 'food', 'music', 'craft', 'culture', 'sport', 'other'];

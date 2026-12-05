@@ -14,6 +14,7 @@ export default {
     experience: 'Experience', experiences: 'Experiences', nature: 'Nature', natures: 'Nature trips',
   },
   cat: {
+    accommodation: 'Accommodation',
     history: 'History', religion: 'Shrines', museum: 'Museum', park: 'Park', market: 'Bazaar', craft: 'Crafts',
     gastronomy: 'Gastronomy', nature: 'Nature', leisure: 'Leisure', culture: 'Culture', family: 'Family', photo: 'Photo',
     city_walk: 'City walk', mountain: 'Mountains', picnic: 'Picnic', eco: 'Eco tour', agro: 'Agro tour', trekking: 'Trekking',
@@ -120,6 +121,7 @@ export default {
     },
   },
   place: {
+    phone: 'Phone', call: 'Call',
     price: 'Price', hoursShort: 'Now', duration: 'Duration', hours: 'Opening hours', photos: 'Photos',
     questsHere: 'Quests that pass here', wheelchairYes: 'Wheelchair accessible', wheelchairNo: 'Not wheelchair accessible',
     accessibilityUnknown: 'Wheelchair access — no data',
@@ -235,6 +237,7 @@ export default {
     titleLabel: 'Plan name', startDate: 'Start date', archive: 'Close plan',
     ...plural('stopsCount', '{{count}} place', '{{count}} places'), themes: { city: 'City', nature: 'Nature' },
   },
+  contacts: { title: 'Useful numbers', empty: 'No numbers yet', open: 'Open', source: 'Source: Namangan Regional Tourism Department guide.' },
   planner: {
     mode: 'Plan type', manualTab: 'Manual',
     ai: { retry: 'Try again', showReady: 'Show ready plan', tab: 'With AI', greeting: 'Hi! I will make you a personal plan for Namangan. First I ask 1–2 questions, then I build the plan from verified places in the app.', thinking: 'Thinking…', starter1: '2 days with my family', starter2: '1 day of history and crafts', justPlan: 'Just make a plan', inputLabel: 'Message', placeholder: 'E.g. 2 days, nature and food, 3 people', send: 'Send', restart: 'New chat', useManual: 'Plan manually', note: 'The plan uses only places from the app. Times and prices are estimates; the AI can make mistakes.' },

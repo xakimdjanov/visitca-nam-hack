@@ -1,6 +1,6 @@
 import {
   SquaresFour, ChartLine, ShieldCheck, MapPin, Confetti, Flag, HandPalm, Mountains, QrCode, IdentificationBadge, Eye,
-  FileText, ChatCircle, WarningCircle, Storefront, Gift, UsersThree, GearSix, ChartBar, Ticket, Gauge, Megaphone, Lifebuoy, Car,
+  FileText, ChatCircle, WarningCircle, Storefront, Gift, UsersThree, GearSix, ChartBar, Ticket, Gauge, Megaphone, Lifebuoy, Car, AddressBook,
 } from '@phosphor-icons/react';
 import { features } from '../config/features';
 
@@ -37,6 +37,7 @@ export const NAV = [
   { group: 'system' },
   { to: '/staff', key: 'staff', icon: UsersThree, perm: 'staff:manage' },
   { to: '/audit', key: 'audit', icon: Eye, perm: 'audit:read' },
+  { to: '/contacts', key: 'contacts', icon: AddressBook, perm: 'contacts:manage' },
   { to: '/settings', key: 'settings', icon: GearSix, perm: 'staff:manage' },
 ];
 

@@ -30,6 +30,7 @@ const StaffPage = lazy(() => import('./features/staff/StaffPage'));
 const ReportsPage = lazy(() => import('./features/reports/ReportsPage'));
 const PartnersPage = lazy(() => import('./features/partners/PartnersPage'));
 const SettingsPage = lazy(() => import('./features/settings/SettingsPage'));
+const ContactsPage = lazy(() => import('./features/contacts/ContactsPage'));
 const ComplaintsPage = lazy(() => import('./features/complaints/ComplaintsPage'));
 const InquiriesPage = lazy(() => import('./features/inquiries/InquiriesPage'));
 const BonusesPage = lazy(() => import('./features/bonuses/BonusesPage'));
@@ -112,6 +113,7 @@ export default function App() {
                   <Route path="reports" element={<Can perm="analytics:read"><ReportsPage /></Can>} />
                   <Route path="staff" element={<Can perm="staff:manage"><StaffPage /></Can>} />
                   <Route path="settings" element={<Can perm="staff:manage"><SettingsPage /></Can>} />
+                  <Route path="contacts" element={<Can perm="contacts:manage"><ContactsPage /></Can>} />
                   <Route path="partners" element={<Can perm="applications:read"><PartnersPage /></Can>} />
                   <Route path="bonuses" element={<Can perm="rewards:read"><BonusesPage /></Can>} />
                   <Route path="inquiries" element={<Can perm="inquiries:read"><InquiriesPage /></Can>} />

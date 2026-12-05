@@ -17,6 +17,7 @@ export default {
     experience: 'Впечатление', experiences: 'Впечатления', nature: 'Природа', natures: 'Поездки на природу',
   },
   cat: {
+    accommodation: 'Гостиницы',
     history: 'История', religion: 'Святыни', museum: 'Музей', park: 'Парк', market: 'Базар', craft: 'Ремёсла',
     gastronomy: 'Гастрономия', nature: 'Природа', leisure: 'Отдых', culture: 'Культура', family: 'Для семьи', photo: 'Фото',
     city_walk: 'Прогулка по городу', mountain: 'Горы', picnic: 'Пикник', eco: 'Эко-тур', agro: 'Агро-тур', trekking: 'Треккинг',
@@ -126,6 +127,7 @@ export default {
     },
   },
   place: {
+    phone: 'Телефон', call: 'Позвонить',
     price: 'Цена', hoursShort: 'Сейчас', duration: 'Длительность', hours: 'Часы работы', photos: 'Фото',
     questsHere: 'Квесты через это место', wheelchairYes: 'Доступно на коляске', wheelchairNo: 'Не приспособлено для коляски',
     accessibilityUnknown: 'Доступность для коляски — нет данных',
@@ -242,6 +244,7 @@ export default {
     titleLabel: 'Название плана', startDate: 'Дата начала', archive: 'Закрыть план',
     ...plural('stopsCount', n('{{count}} место', '{{count}} места', '{{count}} мест')), themes: { city: 'Город', nature: 'Природа' },
   },
+  contacts: { title: 'Полезные номера', empty: 'Номера пока не добавлены', open: 'Открыть', source: 'Источник: справочник управления туризма Наманганской области.' },
   planner: {
     mode: 'Тип плана', manualTab: 'Вручную',
     ai: { retry: 'Повторить', showReady: 'Показать готовый план', tab: 'С AI', greeting: 'Здравствуйте! Я составлю для вас личный план по Намангану. Сначала задам 1–2 вопроса, затем составлю план из проверенных мест приложения.', thinking: 'Думаю…', starter1: 'Приехали на 2 дня с семьёй', starter2: '1 день: история и ремёсла', justPlan: 'Просто составь план', inputLabel: 'Сообщение', placeholder: 'Например: 2 дня, природа и кухня, 3 человека', send: 'Отправить', restart: 'Новый диалог', useManual: 'Составить вручную', note: 'План строится только из мест приложения. Время и цены примерные, AI может ошибаться.' },
